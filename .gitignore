@@ -1,0 +1,33 @@
+# Visual Studio & .NET Build Artifacts
+.vs/
+**/bin/
+**/obj/
+publish/
+**/publish/
+*.vbproj.user
+*.csproj.user
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+PublishProfiles/*.pubxml.user
+**/PublishProfiles/*.pubxml.user
+
+# Internal Project Rules & Notes
+PROJECT_RULES.md
+**/PROJECT_RULES.md
+
+# Environment & Secrets
+.env
+.env.*
+*.env
+
+# Archives, Packages & Logs
+*.zip
+*.7z
+*.rar
+*.log
+
+# Supabase Local CLI & Temp
+supabase/.temp/
+supabase/.branches/
