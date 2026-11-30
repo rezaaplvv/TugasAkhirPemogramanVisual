@@ -38,6 +38,7 @@ Public Class FrmScheduleDetailDialog
     Private btnPerpanjang As RoundedButton
     Private btnBayarSisa As RoundedButton
     Private btnWhatsApp As RoundedButton
+    Private btnBatalkan As RoundedButton
     Private pnlFooter As Panel
     Private btnTutup As RoundedButton
 
@@ -49,7 +50,7 @@ Public Class FrmScheduleDetailDialog
 
     Private Sub InisialisasiKomponen()
         Me.Text = "Informasi Jadwal Transaksi"
-        Me.Size = New Size(610, 476)
+        Me.Size = New Size(610, 536)
         Me.StartPosition = FormStartPosition.CenterParent
         Me.FormBorderStyle = FormBorderStyle.FixedDialog
         Me.MaximizeBox = False
@@ -193,18 +194,21 @@ Public Class FrmScheduleDetailDialog
         btnPerpanjang = BuatTombolAksi(" Perpanjang", FontAwesome.Sharp.IconChar.CalendarPlus, Color.White, ModTheme.ColorInputBorder, ModTheme.ColorTextPrimary, 114)
         btnBayarSisa = BuatTombolAksi(" Bayar Sisa", FontAwesome.Sharp.IconChar.SackDollar, Color.White, ModTheme.ColorInputBorder, ModTheme.ColorTextPrimary, 122)
         btnWhatsApp = BuatTombolAksi(" WhatsApp", FontAwesome.Sharp.IconChar.CommentDots, Color.FromArgb(236, 245, 239), Color.FromArgb(198, 223, 206), ModTheme.ColorSuccessDark, 110)
+        btnBatalkan = BuatTombolAksi(" Batalkan", FontAwesome.Sharp.IconChar.Cancel, Color.White, Color.FromArgb(232, 194, 194), Color.FromArgb(153, 27, 27), 104)
 
         AddHandler btnAmbilUnit.Click, AddressOf HandleKlikAmbilUnit
         AddHandler btnProsesKembali.Click, AddressOf HandleKlikProsesKembali
         AddHandler btnPerpanjang.Click, AddressOf HandleKlikPerpanjang
         AddHandler btnBayarSisa.Click, AddressOf HandleKlikBayarSisa
         AddHandler btnWhatsApp.Click, Sub(s As Object, e As EventArgs) ModHelper.BukaWhatsAppTransaksi(rentalIdTarget, Me)
+        AddHandler btnBatalkan.Click, AddressOf HandleKlikBatalkan
 
         flpTombolAksi.Controls.Add(btnAmbilUnit)
         flpTombolAksi.Controls.Add(btnProsesKembali)
         flpTombolAksi.Controls.Add(btnPerpanjang)
         flpTombolAksi.Controls.Add(btnBayarSisa)
         flpTombolAksi.Controls.Add(btnWhatsApp)
+        flpTombolAksi.Controls.Add(btnBatalkan)
 
         pnlAksiCard.Controls.Add(flpTombolAksi)
         pnlAksiCard.Controls.Add(lblJudulAksi)
@@ -382,6 +386,7 @@ Public Class FrmScheduleDetailDialog
             btnPerpanjang.Visible = adalahActive
             btnBayarSisa.Visible = True
             btnWhatsApp.Visible = True
+            btnBatalkan.Visible = adalahReserved OrElse (adalahActive AndAlso ModSession.IsAdmin())
 
             If (adalahReserved OrElse adalahActive) AndAlso sisaTagihanSaatIni > 0D Then
                 btnBayarSisa.Text = " Bayar Sisa"
@@ -397,36 +402,49 @@ Public Class FrmScheduleDetailDialog
     End Sub
 
     Private Sub HandleKlikAmbilUnit(sender As Object, e As EventArgs)
+        If ModHelper.ProsesAmbilUnitDenganKonfirmasi(rentalIdTarget, kodeSewa, namaPelanggan, sisaTagihanSaatIni, Me) Then
+            adaPerubahanData = True
+            MuatDetailJadwal()
+        End If
+    End Sub
+
+    Private Sub HandleKlikBatalkan(sender As Object, e As EventArgs)
+        Dim adalahReserved As Boolean = String.Equals(statusSaatIni, "Reserved", StringComparison.OrdinalIgnoreCase)
+        Dim adalahActive As Boolean = String.Equals(statusSaatIni, "Active", StringComparison.OrdinalIgnoreCase)
+
+        If Not adalahReserved AndAlso Not adalahActive Then
+            MessageBox.Show("Hanya transaksi berstatus Reserved atau Active yang dapat dibatalkan.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            Return
+        End If
+
+        If adalahActive AndAlso Not ModSession.IsAdmin() Then
+            MessageBox.Show("Hanya Admin yang dapat membatalkan transaksi yang sudah berjalan (Active).", "Akses Dibatasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            Return
+        End If
+
+        Dim jenisTeks As String = If(adalahReserved, "reservasi", "transaksi berjalan")
         Dim konfirmasi As DialogResult = MessageBox.Show(
-            $"Konfirmasi pengambilan unit oleh {namaPelanggan} untuk transaksi {kodeSewa}?" & Environment.NewLine &
-            "Status transaksi akan menjadi Active dan status kendaraan menjadi Rented.",
-            "Konfirmasi Ambil Unit",
+            Me,
+            $"Apakah Anda yakin ingin membatalkan {jenisTeks} {kodeSewa}?" & Environment.NewLine &
+            "Status armada dan jadwal kendaraan akan disesuaikan secara otomatis.",
+            "Konfirmasi Pembatalan",
             MessageBoxButtons.YesNo,
             MessageBoxIcon.Question
         )
         If konfirmasi <> DialogResult.Yes Then Return
 
         Try
-            Using doc As JsonDocument = SupabaseApi.CallRpcObject("rpc_aktifkan_sewa", New Dictionary(Of String, Object) From {
+            Using doc = SupabaseApi.CallRpcObject("rpc_batalkan_sewa", New Dictionary(Of String, Object) From {
                 {"p_rental_id", rentalIdTarget}
             })
-                Dim root As JsonElement = doc.RootElement
-                Dim elOk As JsonElement
-                If root.TryGetProperty("success", elOk) AndAlso elOk.ValueKind = JsonValueKind.False Then
-                    Dim elMsg As JsonElement
-                    Dim pesan As String = If(root.TryGetProperty("message", elMsg) AndAlso elMsg.ValueKind = JsonValueKind.String,
-                                             elMsg.GetString(),
-                                             "Transaksi ini tidak lagi berstatus Reserved.")
-                    MessageBox.Show(pesan, "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
-                    Return
-                End If
             End Using
 
             adaPerubahanData = True
-            MuatDetailJadwal()
-            MessageBox.Show($"Transaksi {kodeSewa} berhasil diaktifkan (Active).", "Pengambilan Unit Tercatat", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            MessageBox.Show($"Transaksi {kodeSewa} berhasil dibatalkan.", "Pembatalan Berhasil", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            Me.DialogResult = DialogResult.OK
+            Me.Close()
         Catch ex As Exception
-            MessageBox.Show("Gagal mengaktifkan transaksi:" & Environment.NewLine & ex.Message, "Kesalahan Database", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            MessageBox.Show("Gagal membatalkan transaksi:" & Environment.NewLine & ex.Message, "Kesalahan Database", MessageBoxButtons.OK, MessageBoxIcon.Error)
         End Try
     End Sub
 

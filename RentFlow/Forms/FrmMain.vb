@@ -50,19 +50,6 @@ Public Class FrmMain
         If gambarAvatarSidebar IsNot Nothing Then
             picUserAvatar.Image = gambarAvatarSidebar
         End If
-
-        Dim jamSekarang As Integer = DateTime.Now.Hour
-        Dim namaShift As String
-        If jamSekarang >= 7 AndAlso jamSekarang < 15 Then
-            namaShift = "Shift Pagi (07:00 - 15:00)"
-        ElseIf jamSekarang >= 15 AndAlso jamSekarang < 23 Then
-            namaShift = "Shift Sore (15:00 - 23:00)"
-        Else
-            namaShift = "Shift Malam (23:00 - 07:00)"
-        End If
-
-        lblStatusDb.Text = "Terhubung ke Supabase Data API (RLS Aktif)"
-        lblInfoShift.Text = $"Shift Aktif: {namaShift} | Petugas: {namaTampil} ({roleTampil})"
     End Sub
 
     Private Sub AturHakAksesRole()
@@ -174,7 +161,7 @@ Public Class FrmMain
     End Sub
 
     Private Sub btnMenuPelanggan_Click(sender As Object, e As EventArgs) Handles btnMenuPelanggan.Click, mnuItemPelanggan.Click
-        BukaHalaman(New UcCustomers(), "Data Pelanggan", btnMenuPelanggan, "Kelola database penyewa, verifikasi identitas KTP/SIM, dan riwayat sewa")
+        BukaHalaman(New UcCustomers(), "Data Pelanggan", btnMenuPelanggan, "Kelola profil pelanggan, riwayat transaksi sewa, dan promosi WhatsApp")
     End Sub
 
     Private Sub btnMenuSopir_Click(sender As Object, e As EventArgs) Handles btnMenuSopir.Click, mnuItemSopir.Click

@@ -243,38 +243,14 @@ Public Class UcDashboard
         Dim idSewa As Integer = ModHelper.ToSafeInteger(baris.Cells("rental_id").Value)
         Dim kodeSewa As String = Convert.ToString(baris.Cells("rental_code").Value)
         Dim namaPelanggan As String = Convert.ToString(baris.Cells("customer_name").Value)
+        Dim sisaTagihan As Decimal = If(dgvTransaksiAktif.Columns.Contains("remaining_balance"),
+                                        ModHelper.ToSafeDecimal(baris.Cells("remaining_balance").Value),
+                                        0D)
         If idSewa <= 0 Then Return
 
-        Dim konfirmasi As DialogResult = MessageBox.Show(
-            $"Konfirmasi pengambilan unit oleh {namaPelanggan} untuk transaksi {kodeSewa}?" & Environment.NewLine &
-            "Status transaksi akan menjadi Active dan status kendaraan menjadi Rented.",
-            "Konfirmasi Ambil Unit",
-            MessageBoxButtons.YesNo,
-            MessageBoxIcon.Question
-        )
-        If konfirmasi <> DialogResult.Yes Then Return
-
-        Try
-            Using doc As JsonDocument = SupabaseApi.CallRpcObject("rpc_aktifkan_sewa", New Dictionary(Of String, Object) From {
-                {"p_rental_id", idSewa}
-            })
-                Dim root As JsonElement = doc.RootElement
-                Dim elOk As JsonElement
-                If root.TryGetProperty("success", elOk) AndAlso elOk.ValueKind = JsonValueKind.False Then
-                    Dim elMsg As JsonElement
-                    Dim pesan As String = If(root.TryGetProperty("message", elMsg) AndAlso elMsg.ValueKind = JsonValueKind.String,
-                                             elMsg.GetString(),
-                                             "Transaksi ini tidak lagi berstatus Reserved.")
-                    MessageBox.Show(pesan, "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
-                    Return
-                End If
-            End Using
-
+        If ModHelper.ProsesAmbilUnitDenganKonfirmasi(idSewa, kodeSewa, namaPelanggan, sisaTagihan, Me) Then
             MuatDataDashboard()
-            MessageBox.Show($"Transaksi {kodeSewa} berhasil diaktifkan (Active).", "Pengambilan Unit Tercatat", MessageBoxButtons.OK, MessageBoxIcon.Information)
-        Catch ex As Exception
-            MessageBox.Show("Gagal mengaktifkan transaksi:" & Environment.NewLine & ex.Message, "Kesalahan Database", MessageBoxButtons.OK, MessageBoxIcon.Error)
-        End Try
+        End If
     End Sub
 
     Private Sub BukaPengembalianDariDashboard()

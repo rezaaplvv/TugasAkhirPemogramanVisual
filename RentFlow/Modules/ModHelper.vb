@@ -11,6 +11,7 @@ Imports System.IO
 Imports System.Runtime.InteropServices
 Imports System.Security.Cryptography
 Imports System.Text
+Imports System.Text.Json
 Imports System.Windows.Forms
 
 Public Module ModHelper
@@ -598,4 +599,78 @@ Public Module ModHelper
             MessageBox.Show("Gagal membuka WhatsApp:" & Environment.NewLine & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
         End Try
     End Sub
+
+    Public Function ProsesAmbilUnitDenganKonfirmasi(
+        rentalId As Integer,
+        kodeSewa As String,
+        namaPelanggan As String,
+        sisaTagihan As Decimal,
+        Optional owner As IWin32Window = Nothing
+    ) As Boolean
+        If rentalId <= 0 Then Return False
+
+        Dim sbKonfirmasi As New StringBuilder()
+        sbKonfirmasi.AppendLine($"Konfirmasi pengambilan unit oleh {namaPelanggan} untuk transaksi {kodeSewa}?")
+        sbKonfirmasi.Append("Status transaksi akan menjadi Active dan status kendaraan menjadi Rented.")
+        If sisaTagihan > 0D Then
+            sbKonfirmasi.AppendLine()
+            sbKonfirmasi.Append($"Sisa tagihan saat ini: {FormatRupiah(sisaTagihan)} (belum lunas).")
+        End If
+
+        Dim konfirmasi As DialogResult = MessageBox.Show(
+            owner,
+            sbKonfirmasi.ToString(),
+            "Konfirmasi Ambil Unit",
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Question
+        )
+        If konfirmasi <> DialogResult.Yes Then Return False
+
+        Try
+            Using doc As JsonDocument = SupabaseApi.CallRpcObject("rpc_aktifkan_sewa", New Dictionary(Of String, Object) From {
+                {"p_rental_id", rentalId}
+            })
+                Dim root As JsonElement = doc.RootElement
+                Dim elOk As JsonElement
+                If root.TryGetProperty("success", elOk) AndAlso elOk.ValueKind = JsonValueKind.False Then
+                    Dim elMsg As JsonElement
+                    Dim pesan As String = If(root.TryGetProperty("message", elMsg) AndAlso elMsg.ValueKind = JsonValueKind.String,
+                                             elMsg.GetString(),
+                                             "Transaksi ini tidak lagi berstatus Reserved.")
+                    MessageBox.Show(owner, pesan, "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                    Return False
+                End If
+            End Using
+
+            If sisaTagihan > 0D Then
+                Dim tanyaBayar As DialogResult = MessageBox.Show(
+                    owner,
+                    $"Transaksi {kodeSewa} berhasil diaktifkan (Active)." & Environment.NewLine & Environment.NewLine &
+                    $"Pelanggan masih memiliki sisa tagihan sebesar {FormatRupiah(sisaTagihan)}." & Environment.NewLine &
+                    "Apakah pelanggan ingin melunasi atau membayar cicilan sekarang?",
+                    "Konfirmasi Pelunasan Sisa Tagihan",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question
+                )
+                If tanyaBayar = DialogResult.Yes Then
+                    Using dlgBayar As New FrmRentalPaymentDialog(rentalId)
+                        dlgBayar.ShowDialog(owner)
+                    End Using
+                End If
+            Else
+                MessageBox.Show(
+                    owner,
+                    $"Transaksi {kodeSewa} berhasil diaktifkan (Active). Tagihan sudah lunas.",
+                    "Pengambilan Unit Tercatat",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information
+                )
+            End If
+
+            Return True
+        Catch ex As Exception
+            MessageBox.Show(owner, "Gagal mengaktifkan transaksi:" & Environment.NewLine & ex.Message, "Kesalahan Database", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            Return False
+        End Try
+    End Function
 End Module

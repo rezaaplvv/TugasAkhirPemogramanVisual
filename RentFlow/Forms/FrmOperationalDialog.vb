@@ -93,14 +93,21 @@ Public Class FrmOperationalDialog
                 Dim root As JsonElement = doc.RootElement
                 Dim elOk As JsonElement
                 If root.TryGetProperty("success", elOk) AndAlso elOk.ValueKind = JsonValueKind.False Then
+                    Dim elMsg As JsonElement
                     Dim elPlat As JsonElement
+                    Dim pesanDb As String = If(root.TryGetProperty("message", elMsg) AndAlso elMsg.ValueKind = JsonValueKind.String,
+                                               elMsg.GetString(),
+                                               String.Empty)
                     Dim platSaatIni As String = If(root.TryGetProperty("plate_number", elPlat) AndAlso elPlat.ValueKind = JsonValueKind.String,
                                                    elPlat.GetString(),
                                                    "terpilih")
+                    If String.IsNullOrWhiteSpace(pesanDb) Then
+                        pesanDb = $"Kendaraan {platSaatIni} saat ini sedang berstatus Rented (disewa pelanggan)." & Environment.NewLine &
+                                  "Selesaikan pengembalian unit terlebih dahulu atau pilih status servis 'Selesai'."
+                    End If
                     MessageBox.Show(
-                        $"Kendaraan {platSaatIni} saat ini sedang berstatus Rented (disewa pelanggan)." & Environment.NewLine &
-                        "Selesaikan pengembalian unit terlebih dahulu atau pilih status servis 'Selesai'.",
-                        "Kendaraan Sedang Disewa",
+                        pesanDb,
+                        "Jadwal Kendaraan Bentrok",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning
                     )

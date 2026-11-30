@@ -29,12 +29,12 @@ Public Module SupabaseApi
     }
 
     Private ReadOnly kolomBoolean As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase) From {
-        "is_active", "is_privacy_redacted", "deleted", "success"
+        "is_active", "deleted", "success"
     }
 
     Private ReadOnly kolomTanggal As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase) From {
         "start_date", "end_date", "valid_from", "valid_until", "actual_return_date",
-        "expense_date", "report_date", "payment_date", "created_at"
+        "expense_date", "report_date", "payment_date", "created_at", "last_rental_date"
     }
 
     Private ReadOnly skemaKolomRpc As New Dictionary(Of String, String())(StringComparer.OrdinalIgnoreCase) From {
@@ -47,8 +47,8 @@ Public Module SupabaseApi
         {"rpc_daftar_kendaraan", New String() {"vehicle_id", "plate_number", "unit_name", "category", "daily_rate", "status"}},
         {"rpc_detail_kendaraan", New String() {"plate_number", "brand", "model", "category", "manufacture_year", "transmission", "daily_rate", "late_fee_per_day", "status", "notes", "image_base64"}},
         {"rpc_riwayat_kendaraan", New String() {"rental_code", "info_relasi", "periode", "end_date", "total_rent_cost", "remaining_balance", "status"}},
-        {"rpc_daftar_pelanggan", New String() {"customer_id", "identity_number", "full_name", "phone_number", "total_rentals"}},
-        {"rpc_detail_pelanggan", New String() {"identity_number", "full_name", "phone_number", "email", "address", "id_card_base64", "is_privacy_redacted"}},
+        {"rpc_daftar_pelanggan", New String() {"customer_id", "full_name", "phone_number", "email", "address", "total_rentals", "last_rental_date"}},
+        {"rpc_detail_pelanggan", New String() {"full_name", "phone_number", "email", "address", "total_rentals", "last_rental_date"}},
         {"rpc_riwayat_pelanggan", New String() {"rental_code", "info_relasi", "periode", "end_date", "total_rent_cost", "remaining_balance", "status"}},
         {"rpc_daftar_sopir", New String() {"driver_id", "full_name", "phone_number", "license_number", "daily_rate", "status", "notes"}},
         {"rpc_detail_sopir", New String() {"full_name", "phone_number", "license_number", "daily_rate", "status", "notes"}},
@@ -57,16 +57,16 @@ Public Module SupabaseApi
         {"rpc_detail_promo", New String() {"promo_code", "title", "discount_type", "discount_value", "min_duration_days", "valid_from", "valid_until", "is_active", "notes"}},
         {"rpc_cek_kode_promo", New String() {"promo_code", "title", "discount_type", "discount_value", "min_duration_days", "valid_from", "valid_until", "is_active"}},
         {"rpc_daftar_transaksi", New String() {"rental_id", "rental_code", "customer_name", "vehicle_info", "driver_info", "start_date", "end_date", "rental_period", "total_rent_cost", "remaining_balance", "status"}},
-        {"rpc_dropdown_pelanggan", New String() {"customer_id", "display_name"}},
+        {"rpc_dropdown_pelanggan", New String() {"customer_id", "full_name", "phone_number", "display_name"}},
         {"rpc_kendaraan_tersedia_tanggal", New String() {"vehicle_id", "plate_number", "brand", "model", "daily_rate", "status"}},
         {"rpc_sopir_tersedia_tanggal", New String() {"driver_id", "full_name", "license_number", "daily_rate", "status"}},
         {"rpc_cek_bentrok_kendaraan", New String() {"rental_code", "start_date", "end_date"}},
         {"rpc_cek_bentrok_sopir", New String() {"rental_code", "start_date", "end_date"}},
         {"rpc_detail_perpanjang_sewa", New String() {"rental_id", "rental_code", "vehicle_id", "driver_id", "start_date", "end_date", "duration_days", "daily_rate_snapshot", "driver_fee_per_day", "total_rent_cost", "remaining_balance", "status", "notes", "full_name", "plate_number", "brand", "model", "driver_name"}},
-        {"rpc_detail_pengembalian_sewa", New String() {"rental_id", "rental_code", "vehicle_id", "driver_id", "end_date", "remaining_balance", "full_name", "identity_number", "plate_number", "brand", "model", "late_fee_per_day"}},
+        {"rpc_detail_pengembalian_sewa", New String() {"rental_id", "rental_code", "vehicle_id", "driver_id", "end_date", "remaining_balance", "full_name", "phone_number", "collateral_type", "plate_number", "brand", "model", "late_fee_per_day"}},
         {"rpc_detail_pembayaran_sewa", New String() {"rental_code", "total_rent_cost", "dp_paid", "total_paid_actual", "remaining_balance", "status", "full_name", "plate_number", "brand", "model"}},
         {"rpc_riwayat_pembayaran_sewa", New String() {"payment_date", "payment_type", "payment_method", "amount", "officer_name", "notes"}},
-        {"rpc_detail_cetak_struk", New String() {"rental_code", "start_date", "end_date", "duration_days", "daily_rate_snapshot", "driver_fee_per_day", "driver_name", "promo_code", "discount_amount", "total_rent_cost", "dp_paid", "remaining_balance", "status", "notes", "total_paid_actual", "customer_name", "identity_number", "phone_number", "customer_address", "plate_number", "brand", "model", "category", "manufacture_year", "transmission", "late_fee_per_day", "officer_name", "return_id", "actual_return_date", "late_days", "late_fee", "damage_fee", "vehicle_condition", "final_settled_amount"}},
+        {"rpc_detail_cetak_struk", New String() {"rental_code", "start_date", "end_date", "duration_days", "daily_rate_snapshot", "driver_fee_per_day", "driver_name", "promo_code", "discount_amount", "total_rent_cost", "dp_paid", "remaining_balance", "status", "notes", "total_paid_actual", "customer_name", "collateral_type", "phone_number", "customer_address", "plate_number", "brand", "model", "category", "manufacture_year", "transmission", "late_fee_per_day", "officer_name", "return_id", "actual_return_date", "late_days", "late_fee", "damage_fee", "vehicle_condition", "final_settled_amount"}},
         {"rpc_detail_whatsapp_sewa", New String() {"rental_code", "start_date", "end_date", "total_rent_cost", "dp_paid", "remaining_balance", "status", "full_name", "phone_number", "plate_number", "brand", "model"}},
         {"rpc_jadwal_armada_unit", New String() {"vehicle_id", "plate_number", "unit_name", "category", "status"}},
         {"rpc_jadwal_armada_blok", New String() {"rental_id", "vehicle_id", "rental_code", "customer_name", "vehicle_label", "start_date", "end_date", "remaining_balance", "status"}},

@@ -16,19 +16,22 @@ Aplikasi ini menerapkan arsitektur keamanan modern berbasis **Supabase Cloud** (
    - Pengelolaan data unit kendaraan meliputi nomor polisi, merek, model, kategori, tahun pembuatan, jenis transmisi (`Manual` / `Matic`), tarif sewa harian, tarif denda keterlambatan harian, foto kendaraan, serta status ketersediaan (`Available`, `Reserved`, `Rented`, `Maintenance`).
    - Riwayat penyewaan lengkap per unit kendaraan.
 
-3. **Manajemen Pelanggan & Redaksi Privasi Otomatis (`Customers`)**
-   - Pencatatan profil pelanggan, nomor telepon, email, alamat, nomor identitas (NIK/SIM), serta unggahan foto kartu identitas.
-   - **Perlindungan Privasi Otomatis (Data Redaction):** Begitu seluruh transaksi sewa pelanggan telah selesai (`Completed`) atau dibatalkan (`Cancelled`), sistem basis data secara otomatis menghapus lampiran foto KTP/SIM (`id_card_base64 = NULL`) dan menyamarkan nomor identitas menjadi format terenkripsi sebagian (`************1234 (ID#...)`), sementara riwayat transaksi dan kontak pelanggan tetap terjaga untuk kebutuhan audit dan layanan pelanggan.
+3. **Manajemen Profil Pelanggan & CRM / Marketing (`Customers` — *Zero Sensitive ID Storage*)**
+   - Pengelolaan profil pelanggan murni untuk kebutuhan layanan dan *Customer Relationship Management* (nama lengkap, nomor telepon/WhatsApp dengan validasi anti-duplikat, email, alamat domisili, total frekuensi sewa, serta tanggal terakhir menyewa).
+   - **Prinsip *Zero Sensitive ID Storage*:** Aplikasi dan basis data sama sekali tidak meminta maupun menyimpan data sensitif berupa NIK ataupun foto KTP/SIM pelanggan. Sebagai gantinya, verifikasi identitas dilakukan secara fisik di toko pada saat pembuatan transaksi sewa.
+   - Fitur penyaringan segmen pelanggan (`Semua Pelanggan`, `Pernah Menyewa`, `Belum Pernah Sewa`), kartu profil & segmen loyalitas pelanggan, pemantauan riwayat transaksi per pelanggan, serta tombol pintas **Chat Promo WhatsApp** untuk mengirimkan penawaran promo secara langsung.
 
 4. **Manajemen Sopir (`Drivers`) & Kode Promo (`Promos`)**
    - Pengelolaan data sopir (nomor SIM, tarif harian sopir, dan sinkronisasi status otomatis antara `Available`, `On Duty`, dan `Inactive`).
    - Pengelolaan program promosi dan voucher diskon baik bertipe persentase (`Persen`) maupun potongan langsung (`Nominal`) lengkap dengan validasi masa berlaku dan durasi sewa minimum.
 
 5. **Siklus Transaksi Penyewaan Terpadu (`Rentals`, `Payments`, `Returns`)**
+   - Pencarian cepat pelanggan berdasarkan nama atau nomor telepon/WA saat pembuatan transaksi, dilengkapi tombol tambah pelanggan cepat (*quick add*) dengan *auto-prefill* nama/nomor telepon.
+   - Pencatatan jenis **Jaminan / Verifikasi Fisik (di Toko)** pada setiap kontrak sewa (`KTP Asli (Dititipkan di Toko)`, `SIM A Asli (Dititipkan di Toko)`, `Deposit Tunai`, atau `Sudah Diverifikasi Tatap Muka`) yang otomatis tercetak pada Struk, Berita Acara Serah Terima (BAST), dan ditampilkan kembali sebagai pengingat bagi petugas saat proses pengembalian unit.
    - Pembuatan kontrak sewa baru dengan pengecekan bentrok jadwal kendaraan dan sopir secara otomatis pada rentang tanggal yang dipilih.
    - Perhitungan otomatis biaya sewa unit, jasa sopir, potongan kode promo, uang muka (*down payment*), dan sisa tagihan.
    - Pencatatan pembayaran bertahap (`DP`, `Pelunasan`, `Denda & Tambahan`) menggunakan metode pembayaran `Cash`, `Transfer Bank`, atau `QRIS`.
-   - Fitur perpanjangan durasi sewa (*extend rental*), proses pengembalian unit (*return*) beserta kalkulasi otomatis keterlambatan dan biaya kerusakan, pencetakan struk/nota transaksi, serta integrasi pengiriman ringkasan tagihan melalui WhatsApp.
+   - Fitur perpanjangan durasi sewa (*extend rental*), proses pengembalian unit (*return*) beserta kalkulasi otomatis keterlambatan dan biaya kerusakan, pencetakan struk/nota transaksi dan BAST, serta integrasi pengiriman ringkasan tagihan melalui WhatsApp.
 
 6. **Kalender Jadwal Armada Visual (`Fleet Schedule`)**
    - Visualisasi matriks jadwal pemakaian seluruh unit kendaraan secara kronologis untuk memudahkan perencanaan ketersediaan unit dan mencegah tumpang tindih pemesanan.
@@ -89,9 +92,9 @@ RentFlow memisahkan lapisan antarmuka desktop dari lapisan penyimpanan data mela
      9. `public.operational_expenses`
    - Setiap kebijakan (*policy*) RLS memverifikasi identitas pemanggil melalui `auth.uid()` serta memastikan status akun aktif (`is_active = TRUE`) dan kesesuaian peran (`Admin` atau `Petugas`).
 
-3. **Enkapsulasi Logika Bisnis melalui RPC (`PostgreSQL Functions`)**
+3. **Enkapsulasi Logika Bisnis melalui RPC (`PostgreSQL Functions`) & *Zero Sensitive ID Storage***
    - Seluruh operasi baca/tulis dari aplikasi desktop dieksekusi melalui endpoint `/rest/v1/rpc/<nama_fungsi>` di modul `SupabaseApi.vb`.
-   - Fungsi-fungsi RPC melakukan validasi hak akses (`fn_require_active_user()` / `fn_require_admin()`), menjaga atomisitas transaksi lintas tabel (seperti pembuatan sewa sekaligus pencatatan DP dan perubahan status unit), serta menjalankan redaksi privasi pelanggan (`fn_redaksi_privasi_pelanggan()`).
+   - Fungsi-fungsi RPC melakukan validasi hak akses (`fn_require_active_user()` / `fn_require_admin()`), menjaga atomisitas transaksi lintas tabel (seperti pembuatan sewa sekaligus pencatatan DP, pencatatan jaminan fisik `collateral_type`, dan perubahan status unit), serta menerapkan kebijakan *Zero Sensitive ID Storage* dengan meniadakan penyimpanan NIK dan foto kartu identitas di basis data.
 
 4. **Supabase Edge Function (`manage-users`)**
    - Pembuatan akun petugas baru dan pembaruan kredensial/kata sandi oleh Administrator ditangani oleh Edge Function `manage-users` yang berjalan di lingkungan server Deno Supabase.
@@ -171,9 +174,10 @@ Anda dapat mengatur konfigurasi melalui salah satu cara berikut:
   dotnet build RentFlow.slnx -c Release
   dotnet run --project RentFlow\RentFlow.vbproj
   ```
-- **Membuat Paket Rilis Mandiri (`Self-Contained | win-x64`):**
+- **Membuat Paket Rilis Mandiri (`Self-Contained OneFile | win-x64`):**
   ```powershell
-  dotnet publish RentFlow\RentFlow.vbproj /p:PublishProfile=FolderProfile
+  dotnet publish "RentFlow\RentFlow.vbproj" -c Release -p:PublishProfile=FolderProfile -p:DebugType=none -p:DebugSymbols=false
   ```
-  Hasil publikasi mandiri (*self-contained*, dapat dijalankan di PC Windows 64-bit tanpa instalasi runtime .NET terpisah) akan tersedia di direktori:
-  `RentFlow\bin\Release\net10.0-windows\publish\win-x64\`
+  Hasil publikasi mandiri dalam bentuk **1 file executable tunggal (`RentFlow.exe`)** yang dapat dijalankan langsung di PC Windows 64-bit tanpa instalasi runtime .NET terpisah akan tersedia di direktori:
+  `RentFlow\bin\Release\net10.0-windows\publish\win-x64\RentFlow.exe`
+

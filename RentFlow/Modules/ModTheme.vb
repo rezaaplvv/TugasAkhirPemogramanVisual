@@ -102,7 +102,7 @@ Public Module ModTheme
                 warnaLatar = ColorAccentSoft
                 warnaBorder = Color.FromArgb(239, 198, 172)
                 warnaTeks = ColorAccentHover
-            Case "reserved", "dalam proses", "dp"
+            Case "reserved", "dalam proses", "dp", "loyal"
                 warnaLatar = Color.FromArgb(251, 243, 224)
                 warnaBorder = Color.FromArgb(234, 212, 155)
                 warnaTeks = Color.FromArgb(154, 103, 21)
@@ -110,7 +110,7 @@ Public Module ModTheme
                 warnaLatar = Color.FromArgb(250, 238, 238)
                 warnaBorder = ColorDangerBorder
                 warnaTeks = ColorDangerDark
-            Case "lepas kunci"
+            Case "lepas kunci", "baru"
                 warnaLatar = ColorBackground
                 warnaBorder = ColorBorder
                 warnaTeks = ColorTextSecondary

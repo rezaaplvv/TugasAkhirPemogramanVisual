@@ -112,13 +112,12 @@ Public Class UcOperational
             Return
         End If
 
-        ModTheme.AturTombolSoftDanger(btnHapusOperasional, True)
-
         Dim kategori As String = Convert.ToString(baris.Cells("expense_category").Value)
         Dim statusServis As String = Convert.ToString(baris.Cells("maintenance_status").Value)
         Dim bisaDiselesaikan As Boolean = String.Equals(kategori, "Servis Kendaraan", StringComparison.OrdinalIgnoreCase) AndAlso
                                           String.Equals(statusServis, "Dalam Proses", StringComparison.OrdinalIgnoreCase)
 
+        ModTheme.AturTombolSoftDanger(btnHapusOperasional, Not bisaDiselesaikan)
         ModTheme.AturTombolOutlineSukses(btnSelesaiServis, bisaDiselesaikan)
     End Sub
 
@@ -223,6 +222,14 @@ Public Class UcOperational
         Dim baris As DataGridViewRow = ModHelper.AmbilBarisTerpilih(dgvOperasional)
         If baris Is Nothing OrElse Not dgvOperasional.Columns.Contains("expense_id") Then
             MessageBox.Show("Pilih catatan operasional yang ingin dihapus.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            Return
+        End If
+
+        Dim kategori As String = Convert.ToString(baris.Cells("expense_category").Value)
+        Dim statusServis As String = Convert.ToString(baris.Cells("maintenance_status").Value)
+        If String.Equals(kategori, "Servis Kendaraan", StringComparison.OrdinalIgnoreCase) AndAlso
+           String.Equals(statusServis, "Dalam Proses", StringComparison.OrdinalIgnoreCase) Then
+            MessageBox.Show("Catatan servis yang masih Dalam Proses tidak dapat dihapus. Klik tombol Selesai Servis terlebih dahulu.", "Tidak Dapat Dihapus", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             Return
         End If
 

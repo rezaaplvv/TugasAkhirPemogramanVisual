@@ -11,6 +11,7 @@
     <StartupObject>Sub Main</StartupObject>
     <UseWindowsForms>true</UseWindowsForms>
     <MyType>WindowsForms</MyType>
+    <AppDesignerFolder>My Project</AppDesignerFolder>
     <OptionStrict>On</OptionStrict>
     <OptionExplicit>On</OptionExplicit>
   </PropertyGroup>

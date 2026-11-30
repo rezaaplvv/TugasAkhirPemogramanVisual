@@ -35,7 +35,7 @@ Partial Class UcVehicles
         Me.pnlSpacer = New System.Windows.Forms.Panel()
         Me.pnlDetailKendaraan = New Global.RentFlow.RoundedPanel()
         Me.lblRiwayatUnit = New System.Windows.Forms.Label()
-        Me.btnDetailFoto = New Global.RentFlow.RoundedButton()
+        Me.btnSewaUnit = New Global.RentFlow.RoundedButton()
         Me.lblSatuanTarif = New System.Windows.Forms.Label()
         Me.lblDetailTarif = New System.Windows.Forms.Label()
         Me.pnlPemisahDetail = New System.Windows.Forms.Panel()
@@ -332,7 +332,7 @@ Partial Class UcVehicles
         Me.pnlDetailKendaraan.BackColor = System.Drawing.Color.FromArgb(CType(CType(33, Byte), Integer), CType(CType(24, Byte), Integer), CType(CType(18, Byte), Integer))
         Me.pnlDetailKendaraan.BorderColor = System.Drawing.Color.FromArgb(CType(CType(61, Byte), Integer), CType(CType(46, Byte), Integer), CType(CType(36, Byte), Integer))
         Me.pnlDetailKendaraan.BorderThickness = 1
-        Me.pnlDetailKendaraan.Controls.Add(Me.btnDetailFoto)
+        Me.pnlDetailKendaraan.Controls.Add(Me.btnSewaUnit)
         Me.pnlDetailKendaraan.Controls.Add(Me.lblSatuanTarif)
         Me.pnlDetailKendaraan.Controls.Add(Me.lblDetailTarif)
         Me.pnlDetailKendaraan.Controls.Add(Me.pnlPemisahDetail)
@@ -621,33 +621,33 @@ Partial Class UcVehicles
         Me.lblSatuanTarif.Text = "/ hari"
         Me.lblSatuanTarif.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         '
-        'btnDetailFoto
+        'btnSewaUnit
         '
-        Me.btnDetailFoto.Anchor = CType(((System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Left) Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
-        Me.btnDetailFoto.AutoSize = False
-        Me.btnDetailFoto.BackColor = System.Drawing.Color.FromArgb(CType(CType(201, Byte), Integer), CType(CType(75, Byte), Integer), CType(CType(39, Byte), Integer))
-        Me.btnDetailFoto.BorderColor = System.Drawing.Color.Transparent
-        Me.btnDetailFoto.BorderThickness = 0
-        Me.btnDetailFoto.CornerRadius = 8
-        Me.btnDetailFoto.Cursor = System.Windows.Forms.Cursors.Hand
-        Me.btnDetailFoto.FlatAppearance.BorderSize = 0
-        Me.btnDetailFoto.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.btnDetailFoto.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Bold)
-        Me.btnDetailFoto.ForeColor = System.Drawing.Color.White
-        Me.btnDetailFoto.IconChar = FontAwesome.Sharp.IconChar.Expand
-        Me.btnDetailFoto.IconColor = System.Drawing.Color.White
-        Me.btnDetailFoto.IconFont = FontAwesome.Sharp.IconFont.Auto
-        Me.btnDetailFoto.IconSize = 14
-        Me.btnDetailFoto.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft
-        Me.btnDetailFoto.Location = New System.Drawing.Point(14, 500)
-        Me.btnDetailFoto.Name = "btnDetailFoto"
-        Me.btnDetailFoto.Padding = New System.Windows.Forms.Padding(70, 0, 0, 0)
-        Me.btnDetailFoto.Size = New System.Drawing.Size(248, 36)
-        Me.btnDetailFoto.TabIndex = 8
-        Me.btnDetailFoto.Text = " Perbesar Foto"
-        Me.btnDetailFoto.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
-        Me.btnDetailFoto.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText
-        Me.btnDetailFoto.UseVisualStyleBackColor = False
+        Me.btnSewaUnit.Anchor = CType(((System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Left) Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
+        Me.btnSewaUnit.AutoSize = False
+        Me.btnSewaUnit.BackColor = System.Drawing.Color.FromArgb(CType(CType(201, Byte), Integer), CType(CType(75, Byte), Integer), CType(CType(39, Byte), Integer))
+        Me.btnSewaUnit.BorderColor = System.Drawing.Color.Transparent
+        Me.btnSewaUnit.BorderThickness = 0
+        Me.btnSewaUnit.CornerRadius = 8
+        Me.btnSewaUnit.Cursor = System.Windows.Forms.Cursors.Hand
+        Me.btnSewaUnit.FlatAppearance.BorderSize = 0
+        Me.btnSewaUnit.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.btnSewaUnit.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Bold)
+        Me.btnSewaUnit.ForeColor = System.Drawing.Color.White
+        Me.btnSewaUnit.IconChar = FontAwesome.Sharp.IconChar.FileInvoiceDollar
+        Me.btnSewaUnit.IconColor = System.Drawing.Color.White
+        Me.btnSewaUnit.IconFont = FontAwesome.Sharp.IconFont.Auto
+        Me.btnSewaUnit.IconSize = 14
+        Me.btnSewaUnit.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft
+        Me.btnSewaUnit.Location = New System.Drawing.Point(14, 500)
+        Me.btnSewaUnit.Name = "btnSewaUnit"
+        Me.btnSewaUnit.Padding = New System.Windows.Forms.Padding(70, 0, 0, 0)
+        Me.btnSewaUnit.Size = New System.Drawing.Size(248, 36)
+        Me.btnSewaUnit.TabIndex = 8
+        Me.btnSewaUnit.Text = " Sewa Unit Ini"
+        Me.btnSewaUnit.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
+        Me.btnSewaUnit.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText
+        Me.btnSewaUnit.UseVisualStyleBackColor = False
         '
         'pnlSpacerKanan
         '
@@ -751,7 +751,7 @@ Partial Class UcVehicles
     Friend WithEvents pnlPemisahDetail As System.Windows.Forms.Panel
     Friend WithEvents lblDetailTarif As System.Windows.Forms.Label
     Friend WithEvents lblSatuanTarif As System.Windows.Forms.Label
-    Friend WithEvents btnDetailFoto As Global.RentFlow.RoundedButton
+    Friend WithEvents btnSewaUnit As Global.RentFlow.RoundedButton
     Friend WithEvents pnlSpacerKanan As System.Windows.Forms.Panel
     Friend WithEvents pnlGridContainer As Global.RentFlow.RoundedPanel
     Friend WithEvents dgvKendaraan As System.Windows.Forms.DataGridView

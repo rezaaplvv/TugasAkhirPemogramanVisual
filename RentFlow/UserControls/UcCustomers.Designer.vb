@@ -20,56 +20,46 @@ Partial Class UcCustomers
 
     <System.Diagnostics.DebuggerStepThrough()>
     Private Sub InitializeComponent()
+        Me.components = New System.ComponentModel.Container()
         Me.pnlToolbar = New Global.RentFlow.RoundedPanel()
         Me.flpTombolAksi = New System.Windows.Forms.FlowLayoutPanel()
         Me.btnTambahPelanggan = New Global.RentFlow.RoundedButton()
         Me.btnEditPelanggan = New Global.RentFlow.RoundedButton()
         Me.btnHapusPelanggan = New Global.RentFlow.RoundedButton()
+        Me.btnLihatRiwayat = New Global.RentFlow.RoundedButton()
+        Me.btnChatPromoWa = New Global.RentFlow.RoundedButton()
         Me.btnRefreshPelanggan = New Global.RentFlow.RoundedButton()
         Me.flpFilterKiri = New System.Windows.Forms.FlowLayoutPanel()
         Me.txtCariPelanggan = New Global.RentFlow.ModernTextBox()
+        Me.cboFilterPelanggan = New Global.RentFlow.ModernComboBox()
         Me.pnlSpacer = New System.Windows.Forms.Panel()
-        Me.pnlDetailPelanggan = New Global.RentFlow.RoundedPanel()
-        Me.btnDetailIdentitas = New Global.RentFlow.RoundedButton()
-        Me.lblDetailAlamat = New System.Windows.Forms.Label()
-        Me.lblDetailEmail = New System.Windows.Forms.Label()
-        Me.pnlPemisahDetail = New System.Windows.Forms.Panel()
-        Me.pnlInfoPelangganContainer = New Global.RentFlow.RoundedPanel()
-        Me.tblInfoPelanggan = New System.Windows.Forms.TableLayoutPanel()
-        Me.pnlInfoTelepon = New System.Windows.Forms.Panel()
-        Me.lblNilaiTelepon = New System.Windows.Forms.Label()
-        Me.lblCaptionTelepon = New System.Windows.Forms.Label()
-        Me.pnlPemisahInfo = New System.Windows.Forms.Panel()
-        Me.pnlInfoTotalSewa = New System.Windows.Forms.Panel()
-        Me.lblNilaiTotalSewa = New System.Windows.Forms.Label()
-        Me.lblCaptionTotalSewa = New System.Windows.Forms.Label()
-        Me.lblDetailNikSim = New System.Windows.Forms.Label()
-        Me.lblDetailNamaPelanggan = New System.Windows.Forms.Label()
-        Me.pnlBingkaiIdentitas = New Global.RentFlow.RoundedPanel()
-        Me.picPreviewIdentitas = New System.Windows.Forms.PictureBox()
-        Me.lblJudulDetailPelanggan = New System.Windows.Forms.Label()
-        Me.pnlSpacerKanan = New System.Windows.Forms.Panel()
         Me.pnlGridContainer = New Global.RentFlow.RoundedPanel()
         Me.dgvPelanggan = New System.Windows.Forms.DataGridView()
+        Me.pnlHeaderTabelPelanggan = New System.Windows.Forms.Panel()
+        Me.lblRingkasanPelanggan = New System.Windows.Forms.Label()
+        Me.lblJudulTabelPelanggan = New System.Windows.Forms.Label()
+        Me.picJudulTabelPelanggan = New FontAwesome.Sharp.IconPictureBox()
+        Me.cmsKlikKananPelanggan = New System.Windows.Forms.ContextMenuStrip(Me.components)
+        Me.mnuCtxEditPelanggan = New System.Windows.Forms.ToolStripMenuItem()
+        Me.mnuCtxRiwayatSewa = New System.Windows.Forms.ToolStripMenuItem()
+        Me.mnuCtxChatPromoWa = New System.Windows.Forms.ToolStripMenuItem()
+        Me.mnuCtxSep = New System.Windows.Forms.ToolStripSeparator()
+        Me.mnuCtxRefresh = New System.Windows.Forms.ToolStripMenuItem()
         Me.pnlToolbar.SuspendLayout()
         Me.flpTombolAksi.SuspendLayout()
         Me.flpFilterKiri.SuspendLayout()
-        Me.pnlDetailPelanggan.SuspendLayout()
-        Me.pnlInfoPelangganContainer.SuspendLayout()
-        Me.tblInfoPelanggan.SuspendLayout()
-        Me.pnlInfoTelepon.SuspendLayout()
-        Me.pnlInfoTotalSewa.SuspendLayout()
-        Me.pnlBingkaiIdentitas.SuspendLayout()
-        CType(Me.picPreviewIdentitas, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.pnlGridContainer.SuspendLayout()
         CType(Me.dgvPelanggan, System.ComponentModel.ISupportInitialize).BeginInit()
+        Me.pnlHeaderTabelPelanggan.SuspendLayout()
+        CType(Me.picJudulTabelPelanggan, System.ComponentModel.ISupportInitialize).BeginInit()
+        Me.cmsKlikKananPelanggan.SuspendLayout()
         Me.SuspendLayout()
         '
         'pnlToolbar
         '
         Me.pnlToolbar.AccentLeftWidth = 0
         Me.pnlToolbar.BackColor = System.Drawing.Color.White
-        Me.pnlToolbar.BorderColor = System.Drawing.Color.FromArgb(CType(CType(229, Byte), Integer), CType(CType(216, Byte), Integer), CType(CType(198, Byte), Integer))
+        Me.pnlToolbar.BorderColor = System.Drawing.Color.FromArgb(CType(CType(216, Byte), Integer), CType(CType(222, Byte), Integer), CType(CType(230, Byte), Integer))
         Me.pnlToolbar.BorderThickness = 1
         Me.pnlToolbar.Controls.Add(Me.flpTombolAksi)
         Me.pnlToolbar.Controls.Add(Me.flpFilterKiri)
@@ -87,20 +77,21 @@ Partial Class UcCustomers
         Me.flpFilterKiri.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink
         Me.flpFilterKiri.BackColor = System.Drawing.Color.White
         Me.flpFilterKiri.Controls.Add(Me.txtCariPelanggan)
+        Me.flpFilterKiri.Controls.Add(Me.cboFilterPelanggan)
         Me.flpFilterKiri.Dock = System.Windows.Forms.DockStyle.Left
         Me.flpFilterKiri.FlowDirection = System.Windows.Forms.FlowDirection.LeftToRight
         Me.flpFilterKiri.Location = New System.Drawing.Point(12, 6)
         Me.flpFilterKiri.Margin = New System.Windows.Forms.Padding(0)
         Me.flpFilterKiri.Name = "flpFilterKiri"
         Me.flpFilterKiri.Padding = New System.Windows.Forms.Padding(0, 6, 0, 0)
-        Me.flpFilterKiri.Size = New System.Drawing.Size(290, 46)
+        Me.flpFilterKiri.Size = New System.Drawing.Size(384, 46)
         Me.flpFilterKiri.TabIndex = 0
         Me.flpFilterKiri.WrapContents = False
         '
         'txtCariPelanggan
         '
         Me.txtCariPelanggan.BackColor = System.Drawing.Color.White
-        Me.txtCariPelanggan.BorderColor = System.Drawing.Color.FromArgb(CType(CType(229, Byte), Integer), CType(CType(216, Byte), Integer), CType(CType(198, Byte), Integer))
+        Me.txtCariPelanggan.BorderColor = System.Drawing.Color.FromArgb(CType(CType(216, Byte), Integer), CType(CType(222, Byte), Integer), CType(CType(230, Byte), Integer))
         Me.txtCariPelanggan.CornerRadius = 8
         Me.txtCariPelanggan.FocusBorderColor = System.Drawing.Color.FromArgb(CType(CType(201, Byte), Integer), CType(CType(75, Byte), Integer), CType(CType(39, Byte), Integer))
         Me.txtCariPelanggan.Font = New System.Drawing.Font("Segoe UI", 9.0!)
@@ -108,11 +99,28 @@ Partial Class UcCustomers
         Me.txtCariPelanggan.IconChar = FontAwesome.Sharp.IconChar.MagnifyingGlass
         Me.txtCariPelanggan.IconColor = System.Drawing.Color.FromArgb(CType(CType(110, Byte), Integer), CType(CType(98, Byte), Integer), CType(CType(89, Byte), Integer))
         Me.txtCariPelanggan.Location = New System.Drawing.Point(0, 7)
-        Me.txtCariPelanggan.Margin = New System.Windows.Forms.Padding(0, 1, 0, 0)
+        Me.txtCariPelanggan.Margin = New System.Windows.Forms.Padding(0, 1, 8, 0)
         Me.txtCariPelanggan.Name = "txtCariPelanggan"
-        Me.txtCariPelanggan.PlaceholderText = "NIK/SIM, nama lengkap, atau no telepon..."
-        Me.txtCariPelanggan.Size = New System.Drawing.Size(285, 32)
+        Me.txtCariPelanggan.PlaceholderText = "Nama, telepon/WA, email, alamat..."
+        Me.txtCariPelanggan.Size = New System.Drawing.Size(220, 32)
         Me.txtCariPelanggan.TabIndex = 0
+        '
+        'cboFilterPelanggan
+        '
+        Me.cboFilterPelanggan.BackColor = System.Drawing.Color.White
+        Me.cboFilterPelanggan.BorderColor = System.Drawing.Color.FromArgb(CType(CType(216, Byte), Integer), CType(CType(222, Byte), Integer), CType(CType(230, Byte), Integer))
+        Me.cboFilterPelanggan.CornerRadius = 8
+        Me.cboFilterPelanggan.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
+        Me.cboFilterPelanggan.FocusBorderColor = System.Drawing.Color.FromArgb(CType(CType(201, Byte), Integer), CType(CType(75, Byte), Integer), CType(CType(39, Byte), Integer))
+        Me.cboFilterPelanggan.Font = New System.Drawing.Font("Segoe UI", 9.0!)
+        Me.cboFilterPelanggan.ForeColor = System.Drawing.Color.FromArgb(CType(CType(33, Byte), Integer), CType(CType(24, Byte), Integer), CType(CType(18, Byte), Integer))
+        Me.cboFilterPelanggan.FormattingEnabled = True
+        Me.cboFilterPelanggan.Items.AddRange(New Object() {"Semua Pelanggan", "Pernah Menyewa", "Belum Pernah Sewa"})
+        Me.cboFilterPelanggan.Location = New System.Drawing.Point(228, 7)
+        Me.cboFilterPelanggan.Margin = New System.Windows.Forms.Padding(0, 1, 0, 0)
+        Me.cboFilterPelanggan.Name = "cboFilterPelanggan"
+        Me.cboFilterPelanggan.Size = New System.Drawing.Size(156, 32)
+        Me.cboFilterPelanggan.TabIndex = 1
         '
         'flpTombolAksi
         '
@@ -122,14 +130,16 @@ Partial Class UcCustomers
         Me.flpTombolAksi.Controls.Add(Me.btnTambahPelanggan)
         Me.flpTombolAksi.Controls.Add(Me.btnEditPelanggan)
         Me.flpTombolAksi.Controls.Add(Me.btnHapusPelanggan)
+        Me.flpTombolAksi.Controls.Add(Me.btnLihatRiwayat)
+        Me.flpTombolAksi.Controls.Add(Me.btnChatPromoWa)
         Me.flpTombolAksi.Controls.Add(Me.btnRefreshPelanggan)
         Me.flpTombolAksi.Dock = System.Windows.Forms.DockStyle.Right
         Me.flpTombolAksi.FlowDirection = System.Windows.Forms.FlowDirection.LeftToRight
-        Me.flpTombolAksi.Location = New System.Drawing.Point(572, 6)
+        Me.flpTombolAksi.Location = New System.Drawing.Point(412, 6)
         Me.flpTombolAksi.Margin = New System.Windows.Forms.Padding(0)
         Me.flpTombolAksi.Name = "flpTombolAksi"
         Me.flpTombolAksi.Padding = New System.Windows.Forms.Padding(0, 6, 0, 0)
-        Me.flpTombolAksi.Size = New System.Drawing.Size(394, 46)
+        Me.flpTombolAksi.Size = New System.Drawing.Size(556, 46)
         Me.flpTombolAksi.TabIndex = 1
         Me.flpTombolAksi.WrapContents = False
         '
@@ -154,7 +164,7 @@ Partial Class UcCustomers
         Me.btnTambahPelanggan.Margin = New System.Windows.Forms.Padding(4, 0, 0, 0)
         Me.btnTambahPelanggan.Name = "btnTambahPelanggan"
         Me.btnTambahPelanggan.Padding = New System.Windows.Forms.Padding(8, 0, 4, 0)
-        Me.btnTambahPelanggan.Size = New System.Drawing.Size(102, 34)
+        Me.btnTambahPelanggan.Size = New System.Drawing.Size(96, 34)
         Me.btnTambahPelanggan.TabIndex = 0
         Me.btnTambahPelanggan.Text = " Tambah"
         Me.btnTambahPelanggan.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
@@ -165,7 +175,7 @@ Partial Class UcCustomers
         '
         Me.btnEditPelanggan.AutoSize = False
         Me.btnEditPelanggan.BackColor = System.Drawing.Color.White
-        Me.btnEditPelanggan.BorderColor = System.Drawing.Color.FromArgb(CType(CType(229, Byte), Integer), CType(CType(216, Byte), Integer), CType(CType(198, Byte), Integer))
+        Me.btnEditPelanggan.BorderColor = System.Drawing.Color.FromArgb(CType(CType(216, Byte), Integer), CType(CType(222, Byte), Integer), CType(CType(230, Byte), Integer))
         Me.btnEditPelanggan.BorderThickness = 1
         Me.btnEditPelanggan.CornerRadius = 8
         Me.btnEditPelanggan.Cursor = System.Windows.Forms.Cursors.Hand
@@ -178,11 +188,11 @@ Partial Class UcCustomers
         Me.btnEditPelanggan.IconFont = FontAwesome.Sharp.IconFont.Auto
         Me.btnEditPelanggan.IconSize = 14
         Me.btnEditPelanggan.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft
-        Me.btnEditPelanggan.Location = New System.Drawing.Point(110, 6)
+        Me.btnEditPelanggan.Location = New System.Drawing.Point(104, 6)
         Me.btnEditPelanggan.Margin = New System.Windows.Forms.Padding(4, 0, 0, 0)
         Me.btnEditPelanggan.Name = "btnEditPelanggan"
         Me.btnEditPelanggan.Padding = New System.Windows.Forms.Padding(8, 0, 4, 0)
-        Me.btnEditPelanggan.Size = New System.Drawing.Size(86, 34)
+        Me.btnEditPelanggan.Size = New System.Drawing.Size(76, 34)
         Me.btnEditPelanggan.TabIndex = 1
         Me.btnEditPelanggan.Text = " Edit"
         Me.btnEditPelanggan.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
@@ -206,22 +216,78 @@ Partial Class UcCustomers
         Me.btnHapusPelanggan.IconFont = FontAwesome.Sharp.IconFont.Auto
         Me.btnHapusPelanggan.IconSize = 14
         Me.btnHapusPelanggan.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft
-        Me.btnHapusPelanggan.Location = New System.Drawing.Point(200, 6)
+        Me.btnHapusPelanggan.Location = New System.Drawing.Point(184, 6)
         Me.btnHapusPelanggan.Margin = New System.Windows.Forms.Padding(4, 0, 0, 0)
         Me.btnHapusPelanggan.Name = "btnHapusPelanggan"
         Me.btnHapusPelanggan.Padding = New System.Windows.Forms.Padding(8, 0, 4, 0)
-        Me.btnHapusPelanggan.Size = New System.Drawing.Size(94, 34)
+        Me.btnHapusPelanggan.Size = New System.Drawing.Size(86, 34)
         Me.btnHapusPelanggan.TabIndex = 2
         Me.btnHapusPelanggan.Text = " Hapus"
         Me.btnHapusPelanggan.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
         Me.btnHapusPelanggan.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText
         Me.btnHapusPelanggan.UseVisualStyleBackColor = False
         '
+        'btnLihatRiwayat
+        '
+        Me.btnLihatRiwayat.AutoSize = False
+        Me.btnLihatRiwayat.BackColor = System.Drawing.Color.White
+        Me.btnLihatRiwayat.BorderColor = System.Drawing.Color.FromArgb(CType(CType(216, Byte), Integer), CType(CType(222, Byte), Integer), CType(CType(230, Byte), Integer))
+        Me.btnLihatRiwayat.BorderThickness = 1
+        Me.btnLihatRiwayat.CornerRadius = 8
+        Me.btnLihatRiwayat.Cursor = System.Windows.Forms.Cursors.Hand
+        Me.btnLihatRiwayat.FlatAppearance.BorderSize = 0
+        Me.btnLihatRiwayat.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.btnLihatRiwayat.Font = New System.Drawing.Font("Segoe UI", 8.5!, System.Drawing.FontStyle.Bold)
+        Me.btnLihatRiwayat.ForeColor = System.Drawing.Color.FromArgb(CType(CType(33, Byte), Integer), CType(CType(24, Byte), Integer), CType(CType(18, Byte), Integer))
+        Me.btnLihatRiwayat.IconChar = FontAwesome.Sharp.IconChar.ClockRotateLeft
+        Me.btnLihatRiwayat.IconColor = System.Drawing.Color.FromArgb(CType(CType(33, Byte), Integer), CType(CType(24, Byte), Integer), CType(CType(18, Byte), Integer))
+        Me.btnLihatRiwayat.IconFont = FontAwesome.Sharp.IconFont.Auto
+        Me.btnLihatRiwayat.IconSize = 14
+        Me.btnLihatRiwayat.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft
+        Me.btnLihatRiwayat.Location = New System.Drawing.Point(274, 6)
+        Me.btnLihatRiwayat.Margin = New System.Windows.Forms.Padding(4, 0, 0, 0)
+        Me.btnLihatRiwayat.Name = "btnLihatRiwayat"
+        Me.btnLihatRiwayat.Padding = New System.Windows.Forms.Padding(8, 0, 4, 0)
+        Me.btnLihatRiwayat.Size = New System.Drawing.Size(94, 34)
+        Me.btnLihatRiwayat.TabIndex = 3
+        Me.btnLihatRiwayat.Text = " Riwayat"
+        Me.btnLihatRiwayat.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
+        Me.btnLihatRiwayat.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText
+        Me.btnLihatRiwayat.UseVisualStyleBackColor = False
+        '
+        'btnChatPromoWa
+        '
+        Me.btnChatPromoWa.AutoSize = False
+        Me.btnChatPromoWa.BackColor = System.Drawing.Color.White
+        Me.btnChatPromoWa.BorderColor = System.Drawing.Color.FromArgb(CType(CType(198, Byte), Integer), CType(CType(223, Byte), Integer), CType(CType(206, Byte), Integer))
+        Me.btnChatPromoWa.BorderThickness = 1
+        Me.btnChatPromoWa.CornerRadius = 8
+        Me.btnChatPromoWa.Cursor = System.Windows.Forms.Cursors.Hand
+        Me.btnChatPromoWa.FlatAppearance.BorderSize = 0
+        Me.btnChatPromoWa.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.btnChatPromoWa.Font = New System.Drawing.Font("Segoe UI", 8.5!, System.Drawing.FontStyle.Bold)
+        Me.btnChatPromoWa.ForeColor = System.Drawing.Color.FromArgb(CType(CType(22, Byte), Integer), CType(CType(101, Byte), Integer), CType(CType(52, Byte), Integer))
+        Me.btnChatPromoWa.IconChar = FontAwesome.Sharp.IconChar.CommentDots
+        Me.btnChatPromoWa.IconColor = System.Drawing.Color.FromArgb(CType(CType(22, Byte), Integer), CType(CType(101, Byte), Integer), CType(CType(52, Byte), Integer))
+        Me.btnChatPromoWa.IconFont = FontAwesome.Sharp.IconFont.Auto
+        Me.btnChatPromoWa.IconSize = 14
+        Me.btnChatPromoWa.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft
+        Me.btnChatPromoWa.Location = New System.Drawing.Point(372, 6)
+        Me.btnChatPromoWa.Margin = New System.Windows.Forms.Padding(4, 0, 0, 0)
+        Me.btnChatPromoWa.Name = "btnChatPromoWa"
+        Me.btnChatPromoWa.Padding = New System.Windows.Forms.Padding(8, 0, 4, 0)
+        Me.btnChatPromoWa.Size = New System.Drawing.Size(96, 34)
+        Me.btnChatPromoWa.TabIndex = 4
+        Me.btnChatPromoWa.Text = " Chat WA"
+        Me.btnChatPromoWa.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
+        Me.btnChatPromoWa.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText
+        Me.btnChatPromoWa.UseVisualStyleBackColor = False
+        '
         'btnRefreshPelanggan
         '
         Me.btnRefreshPelanggan.AutoSize = False
         Me.btnRefreshPelanggan.BackColor = System.Drawing.Color.White
-        Me.btnRefreshPelanggan.BorderColor = System.Drawing.Color.FromArgb(CType(CType(229, Byte), Integer), CType(CType(216, Byte), Integer), CType(CType(198, Byte), Integer))
+        Me.btnRefreshPelanggan.BorderColor = System.Drawing.Color.FromArgb(CType(CType(216, Byte), Integer), CType(CType(222, Byte), Integer), CType(CType(230, Byte), Integer))
         Me.btnRefreshPelanggan.BorderThickness = 1
         Me.btnRefreshPelanggan.CornerRadius = 8
         Me.btnRefreshPelanggan.Cursor = System.Windows.Forms.Cursors.Hand
@@ -234,12 +300,12 @@ Partial Class UcCustomers
         Me.btnRefreshPelanggan.IconFont = FontAwesome.Sharp.IconFont.Auto
         Me.btnRefreshPelanggan.IconSize = 14
         Me.btnRefreshPelanggan.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft
-        Me.btnRefreshPelanggan.Location = New System.Drawing.Point(298, 6)
+        Me.btnRefreshPelanggan.Location = New System.Drawing.Point(472, 6)
         Me.btnRefreshPelanggan.Margin = New System.Windows.Forms.Padding(4, 0, 0, 0)
         Me.btnRefreshPelanggan.Name = "btnRefreshPelanggan"
         Me.btnRefreshPelanggan.Padding = New System.Windows.Forms.Padding(8, 0, 4, 0)
-        Me.btnRefreshPelanggan.Size = New System.Drawing.Size(96, 34)
-        Me.btnRefreshPelanggan.TabIndex = 3
+        Me.btnRefreshPelanggan.Size = New System.Drawing.Size(88, 34)
+        Me.btnRefreshPelanggan.TabIndex = 5
         Me.btnRefreshPelanggan.Text = " Refresh"
         Me.btnRefreshPelanggan.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
         Me.btnRefreshPelanggan.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText
@@ -247,318 +313,131 @@ Partial Class UcCustomers
         '
         'pnlSpacer
         '
-        Me.pnlSpacer.BackColor = System.Drawing.Color.FromArgb(CType(CType(247, Byte), Integer), CType(CType(243, Byte), Integer), CType(CType(236, Byte), Integer))
+        Me.pnlSpacer.BackColor = System.Drawing.Color.FromArgb(CType(CType(238, Byte), Integer), CType(CType(241, Byte), Integer), CType(CType(245, Byte), Integer))
         Me.pnlSpacer.Dock = System.Windows.Forms.DockStyle.Top
         Me.pnlSpacer.Location = New System.Drawing.Point(0, 58)
         Me.pnlSpacer.Name = "pnlSpacer"
         Me.pnlSpacer.Size = New System.Drawing.Size(980, 12)
         Me.pnlSpacer.TabIndex = 1
         '
-        'pnlDetailPelanggan
-        '
-        Me.pnlDetailPelanggan.AccentLeftWidth = 0
-        Me.pnlDetailPelanggan.BackColor = System.Drawing.Color.FromArgb(CType(CType(33, Byte), Integer), CType(CType(24, Byte), Integer), CType(CType(18, Byte), Integer))
-        Me.pnlDetailPelanggan.BorderColor = System.Drawing.Color.FromArgb(CType(CType(61, Byte), Integer), CType(CType(46, Byte), Integer), CType(CType(36, Byte), Integer))
-        Me.pnlDetailPelanggan.BorderThickness = 1
-        Me.pnlDetailPelanggan.Controls.Add(Me.btnDetailIdentitas)
-        Me.pnlDetailPelanggan.Controls.Add(Me.lblDetailAlamat)
-        Me.pnlDetailPelanggan.Controls.Add(Me.lblDetailEmail)
-        Me.pnlDetailPelanggan.Controls.Add(Me.pnlPemisahDetail)
-        Me.pnlDetailPelanggan.Controls.Add(Me.pnlInfoPelangganContainer)
-        Me.pnlDetailPelanggan.Controls.Add(Me.lblDetailNikSim)
-        Me.pnlDetailPelanggan.Controls.Add(Me.lblDetailNamaPelanggan)
-        Me.pnlDetailPelanggan.Controls.Add(Me.pnlBingkaiIdentitas)
-        Me.pnlDetailPelanggan.Controls.Add(Me.lblJudulDetailPelanggan)
-        Me.pnlDetailPelanggan.CornerRadius = 12
-        Me.pnlDetailPelanggan.Dock = System.Windows.Forms.DockStyle.Right
-        Me.pnlDetailPelanggan.Location = New System.Drawing.Point(704, 70)
-        Me.pnlDetailPelanggan.Name = "pnlDetailPelanggan"
-        Me.pnlDetailPelanggan.Padding = New System.Windows.Forms.Padding(14)
-        Me.pnlDetailPelanggan.Size = New System.Drawing.Size(276, 550)
-        Me.pnlDetailPelanggan.TabIndex = 2
-        '
-        'lblJudulDetailPelanggan
-        '
-        Me.lblJudulDetailPelanggan.AutoSize = True
-        Me.lblJudulDetailPelanggan.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Bold)
-        Me.lblJudulDetailPelanggan.ForeColor = System.Drawing.Color.FromArgb(CType(CType(228, Byte), Integer), CType(CType(219, Byte), Integer), CType(CType(210, Byte), Integer))
-        Me.lblJudulDetailPelanggan.Location = New System.Drawing.Point(14, 12)
-        Me.lblJudulDetailPelanggan.Name = "lblJudulDetailPelanggan"
-        Me.lblJudulDetailPelanggan.Size = New System.Drawing.Size(124, 17)
-        Me.lblJudulDetailPelanggan.TabIndex = 0
-        Me.lblJudulDetailPelanggan.Text = "Pratinjau Identitas"
-        '
-        'pnlBingkaiIdentitas
-        '
-        Me.pnlBingkaiIdentitas.AccentLeftWidth = 0
-        Me.pnlBingkaiIdentitas.BackColor = System.Drawing.Color.FromArgb(CType(CType(247, Byte), Integer), CType(CType(243, Byte), Integer), CType(CType(236, Byte), Integer))
-        Me.pnlBingkaiIdentitas.BorderColor = System.Drawing.Color.FromArgb(CType(CType(61, Byte), Integer), CType(CType(46, Byte), Integer), CType(CType(36, Byte), Integer))
-        Me.pnlBingkaiIdentitas.BorderThickness = 1
-        Me.pnlBingkaiIdentitas.Controls.Add(Me.picPreviewIdentitas)
-        Me.pnlBingkaiIdentitas.CornerRadius = 10
-        Me.pnlBingkaiIdentitas.Location = New System.Drawing.Point(14, 38)
-        Me.pnlBingkaiIdentitas.Name = "pnlBingkaiIdentitas"
-        Me.pnlBingkaiIdentitas.Padding = New System.Windows.Forms.Padding(2)
-        Me.pnlBingkaiIdentitas.Size = New System.Drawing.Size(248, 148)
-        Me.pnlBingkaiIdentitas.TabIndex = 1
-        '
-        'picPreviewIdentitas
-        '
-        Me.picPreviewIdentitas.BackColor = System.Drawing.Color.FromArgb(CType(CType(247, Byte), Integer), CType(CType(243, Byte), Integer), CType(CType(236, Byte), Integer))
-        Me.picPreviewIdentitas.Cursor = System.Windows.Forms.Cursors.Hand
-        Me.picPreviewIdentitas.Dock = System.Windows.Forms.DockStyle.Fill
-        Me.picPreviewIdentitas.Location = New System.Drawing.Point(2, 2)
-        Me.picPreviewIdentitas.Name = "picPreviewIdentitas"
-        Me.picPreviewIdentitas.Size = New System.Drawing.Size(244, 144)
-        Me.picPreviewIdentitas.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom
-        Me.picPreviewIdentitas.TabIndex = 0
-        Me.picPreviewIdentitas.TabStop = False
-        '
-        'lblDetailNamaPelanggan
-        '
-        Me.lblDetailNamaPelanggan.AutoEllipsis = True
-        Me.lblDetailNamaPelanggan.Font = New System.Drawing.Font("Segoe UI", 11.5!, System.Drawing.FontStyle.Bold)
-        Me.lblDetailNamaPelanggan.ForeColor = System.Drawing.Color.White
-        Me.lblDetailNamaPelanggan.Location = New System.Drawing.Point(14, 194)
-        Me.lblDetailNamaPelanggan.Name = "lblDetailNamaPelanggan"
-        Me.lblDetailNamaPelanggan.Size = New System.Drawing.Size(248, 23)
-        Me.lblDetailNamaPelanggan.TabIndex = 2
-        Me.lblDetailNamaPelanggan.Text = "Pilih pelanggan"
-        '
-        'lblDetailNikSim
-        '
-        Me.lblDetailNikSim.AutoEllipsis = True
-        Me.lblDetailNikSim.Font = New System.Drawing.Font("Segoe UI", 8.75!, System.Drawing.FontStyle.Regular)
-        Me.lblDetailNikSim.ForeColor = System.Drawing.Color.FromArgb(CType(CType(184, Byte), Integer), CType(CType(171, Byte), Integer), CType(CType(160, Byte), Integer))
-        Me.lblDetailNikSim.Location = New System.Drawing.Point(14, 218)
-        Me.lblDetailNikSim.Name = "lblDetailNikSim"
-        Me.lblDetailNikSim.Size = New System.Drawing.Size(248, 18)
-        Me.lblDetailNikSim.TabIndex = 3
-        Me.lblDetailNikSim.Text = "NIK/SIM: -"
-        '
-        'pnlInfoPelangganContainer
-        '
-        Me.pnlInfoPelangganContainer.AccentLeftWidth = 0
-        Me.pnlInfoPelangganContainer.BackColor = System.Drawing.Color.FromArgb(CType(CType(48, Byte), Integer), CType(CType(32, Byte), Integer), CType(CType(22, Byte), Integer))
-        Me.pnlInfoPelangganContainer.BorderColor = System.Drawing.Color.FromArgb(CType(CType(61, Byte), Integer), CType(CType(46, Byte), Integer), CType(CType(36, Byte), Integer))
-        Me.pnlInfoPelangganContainer.BorderThickness = 1
-        Me.pnlInfoPelangganContainer.Controls.Add(Me.tblInfoPelanggan)
-        Me.pnlInfoPelangganContainer.CornerRadius = 8
-        Me.pnlInfoPelangganContainer.Location = New System.Drawing.Point(14, 244)
-        Me.pnlInfoPelangganContainer.Name = "pnlInfoPelangganContainer"
-        Me.pnlInfoPelangganContainer.Padding = New System.Windows.Forms.Padding(2)
-        Me.pnlInfoPelangganContainer.Size = New System.Drawing.Size(248, 48)
-        Me.pnlInfoPelangganContainer.TabIndex = 4
-        '
-        'tblInfoPelanggan
-        '
-        Me.tblInfoPelanggan.BackColor = System.Drawing.Color.FromArgb(CType(CType(48, Byte), Integer), CType(CType(32, Byte), Integer), CType(CType(22, Byte), Integer))
-        Me.tblInfoPelanggan.ColumnCount = 3
-        Me.tblInfoPelanggan.ColumnStyles.Add(New System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 58.0!))
-        Me.tblInfoPelanggan.ColumnStyles.Add(New System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 1.0!))
-        Me.tblInfoPelanggan.ColumnStyles.Add(New System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 42.0!))
-        Me.tblInfoPelanggan.Controls.Add(Me.pnlInfoTelepon, 0, 0)
-        Me.tblInfoPelanggan.Controls.Add(Me.pnlPemisahInfo, 1, 0)
-        Me.tblInfoPelanggan.Controls.Add(Me.pnlInfoTotalSewa, 2, 0)
-        Me.tblInfoPelanggan.Dock = System.Windows.Forms.DockStyle.Fill
-        Me.tblInfoPelanggan.Location = New System.Drawing.Point(2, 2)
-        Me.tblInfoPelanggan.Name = "tblInfoPelanggan"
-        Me.tblInfoPelanggan.RowCount = 1
-        Me.tblInfoPelanggan.RowStyles.Add(New System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100.0!))
-        Me.tblInfoPelanggan.Size = New System.Drawing.Size(244, 44)
-        Me.tblInfoPelanggan.TabIndex = 0
-        '
-        'pnlInfoTelepon
-        '
-        Me.pnlInfoTelepon.BackColor = System.Drawing.Color.FromArgb(CType(CType(48, Byte), Integer), CType(CType(32, Byte), Integer), CType(CType(22, Byte), Integer))
-        Me.pnlInfoTelepon.Controls.Add(Me.lblNilaiTelepon)
-        Me.pnlInfoTelepon.Controls.Add(Me.lblCaptionTelepon)
-        Me.pnlInfoTelepon.Dock = System.Windows.Forms.DockStyle.Fill
-        Me.pnlInfoTelepon.Location = New System.Drawing.Point(0, 0)
-        Me.pnlInfoTelepon.Margin = New System.Windows.Forms.Padding(0)
-        Me.pnlInfoTelepon.Name = "pnlInfoTelepon"
-        Me.pnlInfoTelepon.Size = New System.Drawing.Size(141, 44)
-        Me.pnlInfoTelepon.TabIndex = 0
-        '
-        'lblCaptionTelepon
-        '
-        Me.lblCaptionTelepon.BackColor = System.Drawing.Color.Transparent
-        Me.lblCaptionTelepon.Dock = System.Windows.Forms.DockStyle.Top
-        Me.lblCaptionTelepon.Font = New System.Drawing.Font("Segoe UI", 7.5!, System.Drawing.FontStyle.Regular)
-        Me.lblCaptionTelepon.ForeColor = System.Drawing.Color.FromArgb(CType(CType(163, Byte), Integer), CType(CType(150, Byte), Integer), CType(CType(139, Byte), Integer))
-        Me.lblCaptionTelepon.Location = New System.Drawing.Point(0, 0)
-        Me.lblCaptionTelepon.Name = "lblCaptionTelepon"
-        Me.lblCaptionTelepon.Size = New System.Drawing.Size(141, 17)
-        Me.lblCaptionTelepon.TabIndex = 0
-        Me.lblCaptionTelepon.Text = "No. Telepon"
-        Me.lblCaptionTelepon.TextAlign = System.Drawing.ContentAlignment.BottomCenter
-        '
-        'lblNilaiTelepon
-        '
-        Me.lblNilaiTelepon.AutoEllipsis = True
-        Me.lblNilaiTelepon.BackColor = System.Drawing.Color.Transparent
-        Me.lblNilaiTelepon.Dock = System.Windows.Forms.DockStyle.Fill
-        Me.lblNilaiTelepon.Font = New System.Drawing.Font("Segoe UI", 8.75!, System.Drawing.FontStyle.Bold)
-        Me.lblNilaiTelepon.ForeColor = System.Drawing.Color.White
-        Me.lblNilaiTelepon.Location = New System.Drawing.Point(0, 17)
-        Me.lblNilaiTelepon.Name = "lblNilaiTelepon"
-        Me.lblNilaiTelepon.Size = New System.Drawing.Size(141, 27)
-        Me.lblNilaiTelepon.TabIndex = 1
-        Me.lblNilaiTelepon.Text = "-"
-        Me.lblNilaiTelepon.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
-        '
-        'pnlPemisahInfo
-        '
-        Me.pnlPemisahInfo.BackColor = System.Drawing.Color.FromArgb(CType(CType(61, Byte), Integer), CType(CType(46, Byte), Integer), CType(CType(36, Byte), Integer))
-        Me.pnlPemisahInfo.Dock = System.Windows.Forms.DockStyle.Fill
-        Me.pnlPemisahInfo.Location = New System.Drawing.Point(141, 8)
-        Me.pnlPemisahInfo.Margin = New System.Windows.Forms.Padding(0, 8, 0, 8)
-        Me.pnlPemisahInfo.Name = "pnlPemisahInfo"
-        Me.pnlPemisahInfo.Size = New System.Drawing.Size(1, 28)
-        Me.pnlPemisahInfo.TabIndex = 1
-        '
-        'pnlInfoTotalSewa
-        '
-        Me.pnlInfoTotalSewa.BackColor = System.Drawing.Color.FromArgb(CType(CType(48, Byte), Integer), CType(CType(32, Byte), Integer), CType(CType(22, Byte), Integer))
-        Me.pnlInfoTotalSewa.Controls.Add(Me.lblNilaiTotalSewa)
-        Me.pnlInfoTotalSewa.Controls.Add(Me.lblCaptionTotalSewa)
-        Me.pnlInfoTotalSewa.Cursor = System.Windows.Forms.Cursors.Hand
-        Me.pnlInfoTotalSewa.Dock = System.Windows.Forms.DockStyle.Fill
-        Me.pnlInfoTotalSewa.Location = New System.Drawing.Point(142, 0)
-        Me.pnlInfoTotalSewa.Margin = New System.Windows.Forms.Padding(0)
-        Me.pnlInfoTotalSewa.Name = "pnlInfoTotalSewa"
-        Me.pnlInfoTotalSewa.Size = New System.Drawing.Size(102, 44)
-        Me.pnlInfoTotalSewa.TabIndex = 2
-        '
-        'lblCaptionTotalSewa
-        '
-        Me.lblCaptionTotalSewa.BackColor = System.Drawing.Color.Transparent
-        Me.lblCaptionTotalSewa.Cursor = System.Windows.Forms.Cursors.Hand
-        Me.lblCaptionTotalSewa.Dock = System.Windows.Forms.DockStyle.Top
-        Me.lblCaptionTotalSewa.Font = New System.Drawing.Font("Segoe UI", 7.5!, System.Drawing.FontStyle.Regular)
-        Me.lblCaptionTotalSewa.ForeColor = System.Drawing.Color.FromArgb(CType(CType(163, Byte), Integer), CType(CType(150, Byte), Integer), CType(CType(139, Byte), Integer))
-        Me.lblCaptionTotalSewa.Location = New System.Drawing.Point(0, 0)
-        Me.lblCaptionTotalSewa.Name = "lblCaptionTotalSewa"
-        Me.lblCaptionTotalSewa.Size = New System.Drawing.Size(102, 17)
-        Me.lblCaptionTotalSewa.TabIndex = 0
-        Me.lblCaptionTotalSewa.Text = "Riwayat Sewa"
-        Me.lblCaptionTotalSewa.TextAlign = System.Drawing.ContentAlignment.BottomCenter
-        '
-        'lblNilaiTotalSewa
-        '
-        Me.lblNilaiTotalSewa.BackColor = System.Drawing.Color.Transparent
-        Me.lblNilaiTotalSewa.Cursor = System.Windows.Forms.Cursors.Hand
-        Me.lblNilaiTotalSewa.Dock = System.Windows.Forms.DockStyle.Fill
-        Me.lblNilaiTotalSewa.Font = New System.Drawing.Font("Segoe UI", 8.75!, System.Drawing.FontStyle.Bold)
-        Me.lblNilaiTotalSewa.ForeColor = System.Drawing.Color.FromArgb(CType(CType(217, Byte), Integer), CType(CType(154, Byte), Integer), CType(CType(69, Byte), Integer))
-        Me.lblNilaiTotalSewa.Location = New System.Drawing.Point(0, 17)
-        Me.lblNilaiTotalSewa.Name = "lblNilaiTotalSewa"
-        Me.lblNilaiTotalSewa.Size = New System.Drawing.Size(102, 27)
-        Me.lblNilaiTotalSewa.TabIndex = 1
-        Me.lblNilaiTotalSewa.Text = "-"
-        Me.lblNilaiTotalSewa.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
-        '
-        'pnlPemisahDetail
-        '
-        Me.pnlPemisahDetail.BackColor = System.Drawing.Color.FromArgb(CType(CType(61, Byte), Integer), CType(CType(46, Byte), Integer), CType(CType(36, Byte), Integer))
-        Me.pnlPemisahDetail.Location = New System.Drawing.Point(14, 300)
-        Me.pnlPemisahDetail.Name = "pnlPemisahDetail"
-        Me.pnlPemisahDetail.Size = New System.Drawing.Size(248, 1)
-        Me.pnlPemisahDetail.TabIndex = 5
-        '
-        'lblDetailEmail
-        '
-        Me.lblDetailEmail.AutoEllipsis = True
-        Me.lblDetailEmail.Font = New System.Drawing.Font("Segoe UI", 8.5!, System.Drawing.FontStyle.Bold)
-        Me.lblDetailEmail.ForeColor = System.Drawing.Color.FromArgb(CType(CType(228, Byte), Integer), CType(CType(219, Byte), Integer), CType(CType(210, Byte), Integer))
-        Me.lblDetailEmail.Location = New System.Drawing.Point(14, 308)
-        Me.lblDetailEmail.Name = "lblDetailEmail"
-        Me.lblDetailEmail.Size = New System.Drawing.Size(248, 18)
-        Me.lblDetailEmail.TabIndex = 6
-        Me.lblDetailEmail.Text = "Email: -"
-        '
-        'lblDetailAlamat
-        '
-        Me.lblDetailAlamat.Anchor = CType((((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Bottom) Or System.Windows.Forms.AnchorStyles.Left) Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
-        Me.lblDetailAlamat.AutoEllipsis = True
-        Me.lblDetailAlamat.Font = New System.Drawing.Font("Segoe UI", 8.25!, System.Drawing.FontStyle.Regular)
-        Me.lblDetailAlamat.ForeColor = System.Drawing.Color.FromArgb(CType(CType(163, Byte), Integer), CType(CType(150, Byte), Integer), CType(CType(139, Byte), Integer))
-        Me.lblDetailAlamat.Location = New System.Drawing.Point(14, 329)
-        Me.lblDetailAlamat.Name = "lblDetailAlamat"
-        Me.lblDetailAlamat.Size = New System.Drawing.Size(248, 162)
-        Me.lblDetailAlamat.TabIndex = 7
-        Me.lblDetailAlamat.Text = "Alamat: -"
-        '
-        'btnDetailIdentitas
-        '
-        Me.btnDetailIdentitas.Anchor = CType(((System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Left) Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
-        Me.btnDetailIdentitas.AutoSize = False
-        Me.btnDetailIdentitas.BackColor = System.Drawing.Color.FromArgb(CType(CType(201, Byte), Integer), CType(CType(75, Byte), Integer), CType(CType(39, Byte), Integer))
-        Me.btnDetailIdentitas.BorderColor = System.Drawing.Color.Transparent
-        Me.btnDetailIdentitas.BorderThickness = 0
-        Me.btnDetailIdentitas.CornerRadius = 8
-        Me.btnDetailIdentitas.Cursor = System.Windows.Forms.Cursors.Hand
-        Me.btnDetailIdentitas.FlatAppearance.BorderSize = 0
-        Me.btnDetailIdentitas.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.btnDetailIdentitas.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Bold)
-        Me.btnDetailIdentitas.ForeColor = System.Drawing.Color.White
-        Me.btnDetailIdentitas.IconChar = FontAwesome.Sharp.IconChar.Expand
-        Me.btnDetailIdentitas.IconColor = System.Drawing.Color.White
-        Me.btnDetailIdentitas.IconFont = FontAwesome.Sharp.IconFont.Auto
-        Me.btnDetailIdentitas.IconSize = 14
-        Me.btnDetailIdentitas.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft
-        Me.btnDetailIdentitas.Location = New System.Drawing.Point(14, 500)
-        Me.btnDetailIdentitas.Name = "btnDetailIdentitas"
-        Me.btnDetailIdentitas.Padding = New System.Windows.Forms.Padding(56, 0, 0, 0)
-        Me.btnDetailIdentitas.Size = New System.Drawing.Size(248, 36)
-        Me.btnDetailIdentitas.TabIndex = 8
-        Me.btnDetailIdentitas.Text = " Perbesar KTP/SIM"
-        Me.btnDetailIdentitas.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
-        Me.btnDetailIdentitas.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText
-        Me.btnDetailIdentitas.UseVisualStyleBackColor = False
-        '
-        'pnlSpacerKanan
-        '
-        Me.pnlSpacerKanan.BackColor = System.Drawing.Color.FromArgb(CType(CType(247, Byte), Integer), CType(CType(243, Byte), Integer), CType(CType(236, Byte), Integer))
-        Me.pnlSpacerKanan.Dock = System.Windows.Forms.DockStyle.Right
-        Me.pnlSpacerKanan.Location = New System.Drawing.Point(692, 70)
-        Me.pnlSpacerKanan.Name = "pnlSpacerKanan"
-        Me.pnlSpacerKanan.Size = New System.Drawing.Size(12, 550)
-        Me.pnlSpacerKanan.TabIndex = 3
-        '
         'pnlGridContainer
         '
         Me.pnlGridContainer.AccentLeftWidth = 0
         Me.pnlGridContainer.BackColor = System.Drawing.Color.White
-        Me.pnlGridContainer.BorderColor = System.Drawing.Color.FromArgb(CType(CType(229, Byte), Integer), CType(CType(216, Byte), Integer), CType(CType(198, Byte), Integer))
+        Me.pnlGridContainer.BorderColor = System.Drawing.Color.FromArgb(CType(CType(216, Byte), Integer), CType(CType(222, Byte), Integer), CType(CType(230, Byte), Integer))
         Me.pnlGridContainer.BorderThickness = 1
         Me.pnlGridContainer.Controls.Add(Me.dgvPelanggan)
+        Me.pnlGridContainer.Controls.Add(Me.pnlHeaderTabelPelanggan)
         Me.pnlGridContainer.CornerRadius = 12
         Me.pnlGridContainer.Dock = System.Windows.Forms.DockStyle.Fill
         Me.pnlGridContainer.Location = New System.Drawing.Point(0, 70)
         Me.pnlGridContainer.Name = "pnlGridContainer"
-        Me.pnlGridContainer.Padding = New System.Windows.Forms.Padding(14)
-        Me.pnlGridContainer.Size = New System.Drawing.Size(692, 550)
-        Me.pnlGridContainer.TabIndex = 4
+        Me.pnlGridContainer.Padding = New System.Windows.Forms.Padding(16, 12, 16, 14)
+        Me.pnlGridContainer.Size = New System.Drawing.Size(980, 550)
+        Me.pnlGridContainer.TabIndex = 2
+        '
+        'pnlHeaderTabelPelanggan
+        '
+        Me.pnlHeaderTabelPelanggan.BackColor = System.Drawing.Color.White
+        Me.pnlHeaderTabelPelanggan.Controls.Add(Me.lblRingkasanPelanggan)
+        Me.pnlHeaderTabelPelanggan.Controls.Add(Me.lblJudulTabelPelanggan)
+        Me.pnlHeaderTabelPelanggan.Controls.Add(Me.picJudulTabelPelanggan)
+        Me.pnlHeaderTabelPelanggan.Dock = System.Windows.Forms.DockStyle.Top
+        Me.pnlHeaderTabelPelanggan.Location = New System.Drawing.Point(16, 12)
+        Me.pnlHeaderTabelPelanggan.Name = "pnlHeaderTabelPelanggan"
+        Me.pnlHeaderTabelPelanggan.Padding = New System.Windows.Forms.Padding(0, 0, 0, 8)
+        Me.pnlHeaderTabelPelanggan.Size = New System.Drawing.Size(948, 36)
+        Me.pnlHeaderTabelPelanggan.TabIndex = 0
+        '
+        'picJudulTabelPelanggan
+        '
+        Me.picJudulTabelPelanggan.BackColor = System.Drawing.Color.White
+        Me.picJudulTabelPelanggan.IconChar = FontAwesome.Sharp.IconChar.Users
+        Me.picJudulTabelPelanggan.IconColor = System.Drawing.Color.FromArgb(CType(CType(201, Byte), Integer), CType(CType(75, Byte), Integer), CType(CType(39, Byte), Integer))
+        Me.picJudulTabelPelanggan.IconFont = FontAwesome.Sharp.IconFont.Auto
+        Me.picJudulTabelPelanggan.IconSize = 18
+        Me.picJudulTabelPelanggan.Location = New System.Drawing.Point(0, 4)
+        Me.picJudulTabelPelanggan.Name = "picJudulTabelPelanggan"
+        Me.picJudulTabelPelanggan.Size = New System.Drawing.Size(18, 18)
+        Me.picJudulTabelPelanggan.TabIndex = 0
+        Me.picJudulTabelPelanggan.TabStop = False
+        '
+        'lblJudulTabelPelanggan
+        '
+        Me.lblJudulTabelPelanggan.AutoSize = True
+        Me.lblJudulTabelPelanggan.Font = New System.Drawing.Font("Segoe UI", 10.5!, System.Drawing.FontStyle.Bold)
+        Me.lblJudulTabelPelanggan.ForeColor = System.Drawing.Color.FromArgb(CType(CType(33, Byte), Integer), CType(CType(24, Byte), Integer), CType(CType(18, Byte), Integer))
+        Me.lblJudulTabelPelanggan.Location = New System.Drawing.Point(24, 3)
+        Me.lblJudulTabelPelanggan.Name = "lblJudulTabelPelanggan"
+        Me.lblJudulTabelPelanggan.Size = New System.Drawing.Size(124, 19)
+        Me.lblJudulTabelPelanggan.TabIndex = 1
+        Me.lblJudulTabelPelanggan.Text = "Daftar Pelanggan"
+        Me.lblJudulTabelPelanggan.UseMnemonic = False
+        '
+        'lblRingkasanPelanggan
+        '
+        Me.lblRingkasanPelanggan.Dock = System.Windows.Forms.DockStyle.Right
+        Me.lblRingkasanPelanggan.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Bold)
+        Me.lblRingkasanPelanggan.ForeColor = System.Drawing.Color.FromArgb(CType(CType(110, Byte), Integer), CType(CType(98, Byte), Integer), CType(CType(89, Byte), Integer))
+        Me.lblRingkasanPelanggan.Location = New System.Drawing.Point(488, 0)
+        Me.lblRingkasanPelanggan.Name = "lblRingkasanPelanggan"
+        Me.lblRingkasanPelanggan.Size = New System.Drawing.Size(460, 28)
+        Me.lblRingkasanPelanggan.TabIndex = 2
+        Me.lblRingkasanPelanggan.Text = "0 pelanggan"
+        Me.lblRingkasanPelanggan.TextAlign = System.Drawing.ContentAlignment.MiddleRight
+        Me.lblRingkasanPelanggan.UseMnemonic = False
         '
         'dgvPelanggan
         '
         Me.dgvPelanggan.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize
         Me.dgvPelanggan.Dock = System.Windows.Forms.DockStyle.Fill
-        Me.dgvPelanggan.Location = New System.Drawing.Point(14, 14)
+        Me.dgvPelanggan.Location = New System.Drawing.Point(16, 48)
         Me.dgvPelanggan.Name = "dgvPelanggan"
         Me.dgvPelanggan.ShowCellToolTips = True
-        Me.dgvPelanggan.Size = New System.Drawing.Size(685, 522)
-        Me.dgvPelanggan.TabIndex = 0
+        Me.dgvPelanggan.Size = New System.Drawing.Size(948, 488)
+        Me.dgvPelanggan.TabIndex = 1
+        '
+        'cmsKlikKananPelanggan
+        '
+        Me.cmsKlikKananPelanggan.Items.AddRange(New System.Windows.Forms.ToolStripItem() {Me.mnuCtxEditPelanggan, Me.mnuCtxRiwayatSewa, Me.mnuCtxChatPromoWa, Me.mnuCtxSep, Me.mnuCtxRefresh})
+        Me.cmsKlikKananPelanggan.Name = "cmsKlikKananPelanggan"
+        Me.cmsKlikKananPelanggan.Size = New System.Drawing.Size(210, 98)
+        '
+        'mnuCtxEditPelanggan
+        '
+        Me.mnuCtxEditPelanggan.Name = "mnuCtxEditPelanggan"
+        Me.mnuCtxEditPelanggan.Size = New System.Drawing.Size(209, 22)
+        Me.mnuCtxEditPelanggan.Text = "Edit Data Pelanggan"
+        '
+        'mnuCtxRiwayatSewa
+        '
+        Me.mnuCtxRiwayatSewa.Name = "mnuCtxRiwayatSewa"
+        Me.mnuCtxRiwayatSewa.Size = New System.Drawing.Size(209, 22)
+        Me.mnuCtxRiwayatSewa.Text = "Lihat Riwayat Sewa"
+        '
+        'mnuCtxChatPromoWa
+        '
+        Me.mnuCtxChatPromoWa.Name = "mnuCtxChatPromoWa"
+        Me.mnuCtxChatPromoWa.Size = New System.Drawing.Size(209, 22)
+        Me.mnuCtxChatPromoWa.Text = "Chat Promo WhatsApp"
+        '
+        'mnuCtxSep
+        '
+        Me.mnuCtxSep.Name = "mnuCtxSep"
+        Me.mnuCtxSep.Size = New System.Drawing.Size(206, 6)
+        '
+        'mnuCtxRefresh
+        '
+        Me.mnuCtxRefresh.Name = "mnuCtxRefresh"
+        Me.mnuCtxRefresh.Size = New System.Drawing.Size(209, 22)
+        Me.mnuCtxRefresh.Text = "Refresh Daftar"
         '
         'UcCustomers
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(7.0!, 15.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
-        Me.BackColor = System.Drawing.Color.FromArgb(CType(CType(247, Byte), Integer), CType(CType(243, Byte), Integer), CType(CType(236, Byte), Integer))
+        Me.BackColor = System.Drawing.Color.FromArgb(CType(CType(238, Byte), Integer), CType(CType(241, Byte), Integer), CType(CType(245, Byte), Integer))
         Me.Controls.Add(Me.pnlGridContainer)
-        Me.Controls.Add(Me.pnlSpacerKanan)
-        Me.Controls.Add(Me.pnlDetailPelanggan)
         Me.Controls.Add(Me.pnlSpacer)
         Me.Controls.Add(Me.pnlToolbar)
         Me.Name = "UcCustomers"
@@ -568,16 +447,12 @@ Partial Class UcCustomers
         Me.flpTombolAksi.ResumeLayout(False)
         Me.flpFilterKiri.ResumeLayout(False)
         Me.flpFilterKiri.PerformLayout()
-        Me.pnlDetailPelanggan.ResumeLayout(False)
-        Me.pnlDetailPelanggan.PerformLayout()
-        Me.pnlInfoPelangganContainer.ResumeLayout(False)
-        Me.tblInfoPelanggan.ResumeLayout(False)
-        Me.pnlInfoTelepon.ResumeLayout(False)
-        Me.pnlInfoTotalSewa.ResumeLayout(False)
-        Me.pnlBingkaiIdentitas.ResumeLayout(False)
-        CType(Me.picPreviewIdentitas, System.ComponentModel.ISupportInitialize).EndInit()
         Me.pnlGridContainer.ResumeLayout(False)
         CType(Me.dgvPelanggan, System.ComponentModel.ISupportInitialize).EndInit()
+        Me.pnlHeaderTabelPelanggan.ResumeLayout(False)
+        Me.pnlHeaderTabelPelanggan.PerformLayout()
+        CType(Me.picJudulTabelPelanggan, System.ComponentModel.ISupportInitialize).EndInit()
+        Me.cmsKlikKananPelanggan.ResumeLayout(False)
         Me.ResumeLayout(False)
 
     End Sub
@@ -586,32 +461,25 @@ Partial Class UcCustomers
     Friend WithEvents flpFilterKiri As System.Windows.Forms.FlowLayoutPanel
     Friend WithEvents flpTombolAksi As System.Windows.Forms.FlowLayoutPanel
     Friend WithEvents txtCariPelanggan As Global.RentFlow.ModernTextBox
-    Friend WithEvents btnRefreshPelanggan As Global.RentFlow.RoundedButton
-    Friend WithEvents btnHapusPelanggan As Global.RentFlow.RoundedButton
-    Friend WithEvents btnEditPelanggan As Global.RentFlow.RoundedButton
+    Friend WithEvents cboFilterPelanggan As Global.RentFlow.ModernComboBox
     Friend WithEvents btnTambahPelanggan As Global.RentFlow.RoundedButton
+    Friend WithEvents btnEditPelanggan As Global.RentFlow.RoundedButton
+    Friend WithEvents btnHapusPelanggan As Global.RentFlow.RoundedButton
+    Friend WithEvents btnLihatRiwayat As Global.RentFlow.RoundedButton
+    Friend WithEvents btnChatPromoWa As Global.RentFlow.RoundedButton
+    Friend WithEvents btnRefreshPelanggan As Global.RentFlow.RoundedButton
     Friend WithEvents pnlSpacer As System.Windows.Forms.Panel
-    Friend WithEvents pnlDetailPelanggan As Global.RentFlow.RoundedPanel
-    Friend WithEvents lblJudulDetailPelanggan As System.Windows.Forms.Label
-    Friend WithEvents pnlBingkaiIdentitas As Global.RentFlow.RoundedPanel
-    Friend WithEvents picPreviewIdentitas As System.Windows.Forms.PictureBox
-    Friend WithEvents lblDetailNamaPelanggan As System.Windows.Forms.Label
-    Friend WithEvents lblDetailNikSim As System.Windows.Forms.Label
-    Friend WithEvents pnlInfoPelangganContainer As Global.RentFlow.RoundedPanel
-    Friend WithEvents tblInfoPelanggan As System.Windows.Forms.TableLayoutPanel
-    Friend WithEvents pnlInfoTelepon As System.Windows.Forms.Panel
-    Friend WithEvents lblCaptionTelepon As System.Windows.Forms.Label
-    Friend WithEvents lblNilaiTelepon As System.Windows.Forms.Label
-    Friend WithEvents pnlPemisahInfo As System.Windows.Forms.Panel
-    Friend WithEvents pnlInfoTotalSewa As System.Windows.Forms.Panel
-    Friend WithEvents lblCaptionTotalSewa As System.Windows.Forms.Label
-    Friend WithEvents lblNilaiTotalSewa As System.Windows.Forms.Label
-    Friend WithEvents pnlPemisahDetail As System.Windows.Forms.Panel
-    Friend WithEvents lblDetailEmail As System.Windows.Forms.Label
-    Friend WithEvents lblDetailAlamat As System.Windows.Forms.Label
-    Friend WithEvents btnDetailIdentitas As Global.RentFlow.RoundedButton
-    Friend WithEvents pnlSpacerKanan As System.Windows.Forms.Panel
     Friend WithEvents pnlGridContainer As Global.RentFlow.RoundedPanel
+    Friend WithEvents pnlHeaderTabelPelanggan As System.Windows.Forms.Panel
+    Friend WithEvents picJudulTabelPelanggan As FontAwesome.Sharp.IconPictureBox
+    Friend WithEvents lblJudulTabelPelanggan As System.Windows.Forms.Label
+    Friend WithEvents lblRingkasanPelanggan As System.Windows.Forms.Label
     Friend WithEvents dgvPelanggan As System.Windows.Forms.DataGridView
+    Friend WithEvents cmsKlikKananPelanggan As System.Windows.Forms.ContextMenuStrip
+    Friend WithEvents mnuCtxEditPelanggan As System.Windows.Forms.ToolStripMenuItem
+    Friend WithEvents mnuCtxRiwayatSewa As System.Windows.Forms.ToolStripMenuItem
+    Friend WithEvents mnuCtxChatPromoWa As System.Windows.Forms.ToolStripMenuItem
+    Friend WithEvents mnuCtxSep As System.Windows.Forms.ToolStripSeparator
+    Friend WithEvents mnuCtxRefresh As System.Windows.Forms.ToolStripMenuItem
 
 End Class

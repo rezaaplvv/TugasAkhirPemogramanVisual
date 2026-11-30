@@ -2,7 +2,6 @@ Option Strict On
 Option Explicit On
 
 Imports System.Data
-Imports System.Drawing
 Imports System.Text.Json
 
 Public Class FrmCustomerDialog
@@ -12,13 +11,12 @@ Public Class FrmCustomerDialog
     <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
     Public Property savedCustomerId As Integer = 0
 
-    Private base64Identitas As String = String.Empty
+    <System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)>
+    Public Property initialPhoneOrName As String = String.Empty
 
     Private Sub FrmCustomerDialog_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         Me.AcceptButton = btnSimpan
         Me.CancelButton = btnBatal
-        btnPilihFoto.FlatAppearance.MouseOverBackColor = ModTheme.ColorAccentHover
-        btnHapusFoto.FlatAppearance.MouseOverBackColor = ModTheme.ColorDangerHoverSoft
         btnSimpan.FlatAppearance.MouseOverBackColor = ModTheme.ColorAccentHover
         btnBatal.FlatAppearance.MouseOverBackColor = ModTheme.ColorNeutralHover
         errCustomer.Clear()
@@ -26,16 +24,43 @@ Public Class FrmCustomerDialog
         If customerId = 0 Then
             Me.Text = "Tambah Data Pelanggan"
             lblJudulDialog.Text = "Tambah Data Pelanggan"
-            base64Identitas = String.Empty
-            picFotoIdentitas.BorderStyle = BorderStyle.None
-            picFotoIdentitas.Image = ModHelper.BuatGambarEmptyState(236, 174, "Belum Ada Foto KTP/SIM")
+            IsiNilaiAwalPencarian()
         Else
             Me.Text = "Edit Data Pelanggan"
             lblJudulDialog.Text = "Edit Data Pelanggan"
-            picFotoIdentitas.BorderStyle = BorderStyle.None
             MuatDetailPelanggan()
         End If
         ModTheme.SesuaikanDialogDenganLayar(Me, True)
+    End Sub
+
+    Private Sub IsiNilaiAwalPencarian()
+        Dim nilaiAwal As String = If(initialPhoneOrName, String.Empty).Trim()
+        If String.IsNullOrEmpty(nilaiAwal) Then Return
+
+        Dim adalahNomorTelepon As Boolean = nilaiAwal.StartsWith("08", StringComparison.OrdinalIgnoreCase) OrElse
+                                            nilaiAwal.StartsWith("62", StringComparison.OrdinalIgnoreCase) OrElse
+                                            nilaiAwal.StartsWith("+62", StringComparison.OrdinalIgnoreCase)
+
+        If Not adalahNomorTelepon Then
+            Dim jumlahDigit As Integer = 0
+            Dim jumlahHuruf As Integer = 0
+            For Each ch As Char In nilaiAwal
+                If Char.IsDigit(ch) Then
+                    jumlahDigit += 1
+                ElseIf Char.IsLetter(ch) Then
+                    jumlahHuruf += 1
+                End If
+            Next
+            adalahNomorTelepon = (jumlahDigit >= 4 AndAlso jumlahHuruf = 0)
+        End If
+
+        If adalahNomorTelepon Then
+            txtNoTelepon.Text = nilaiAwal
+            txtNamaLengkap.Select()
+        Else
+            txtNamaLengkap.Text = nilaiAwal
+            txtNoTelepon.Select()
+        End If
     End Sub
 
     Private Sub MuatDetailPelanggan()
@@ -51,53 +76,13 @@ Public Class FrmCustomerDialog
             End If
 
             Dim row As DataRow = dt.Rows(0)
-            txtNoIdentitas.Text = Convert.ToString(row("identity_number"))
             txtNamaLengkap.Text = Convert.ToString(row("full_name"))
             txtNoTelepon.Text = Convert.ToString(row("phone_number"))
             txtEmail.Text = Convert.ToString(row("email"))
             txtAlamat.Text = Convert.ToString(row("address"))
-
-            Dim sudahDiredaksi As Boolean = dt.Columns.Contains("is_privacy_redacted") AndAlso
-                                            Not IsDBNull(row("is_privacy_redacted")) AndAlso
-                                            Convert.ToBoolean(row("is_privacy_redacted"))
-
-            base64Identitas = Convert.ToString(row("id_card_base64"))
-            If picFotoIdentitas.Image IsNot Nothing Then
-                picFotoIdentitas.Image.Dispose()
-            End If
-            Dim imgId As Image = ModHelper.Base64ToImage(base64Identitas)
-            Dim teksEmpty As String = If(sudahDiredaksi,
-                                         "Foto KTP/SIM Dihapus (Privasi Selesai Sewa)",
-                                         "Belum Ada Foto KTP/SIM")
-            picFotoIdentitas.Image = If(imgId, ModHelper.BuatGambarEmptyState(236, 174, teksEmpty))
         Catch ex As Exception
             MessageBox.Show("Gagal memuat data pelanggan:" & Environment.NewLine & ex.Message, "Kesalahan Database", MessageBoxButtons.OK, MessageBoxIcon.Error)
         End Try
-    End Sub
-
-    Private Sub btnPilihFoto_Click(sender As Object, e As EventArgs) Handles btnPilihFoto.Click
-        If ofdGambar.ShowDialog(Me) = DialogResult.OK Then
-            Try
-                Using gambarDariFile As Image = Image.FromFile(ofdGambar.FileName)
-                    base64Identitas = ModHelper.ImageToCompressedBase64(gambarDariFile)
-                End Using
-
-                If picFotoIdentitas.Image IsNot Nothing Then
-                    picFotoIdentitas.Image.Dispose()
-                End If
-                picFotoIdentitas.Image = ModHelper.Base64ToImage(base64Identitas)
-            Catch ex As Exception
-                MessageBox.Show("Gagal memuat file gambar:" & Environment.NewLine & ex.Message, "Kesalahan Gambar", MessageBoxButtons.OK, MessageBoxIcon.Error)
-            End Try
-        End If
-    End Sub
-
-    Private Sub btnHapusFoto_Click(sender As Object, e As EventArgs) Handles btnHapusFoto.Click
-        If picFotoIdentitas.Image IsNot Nothing Then
-            picFotoIdentitas.Image.Dispose()
-        End If
-        picFotoIdentitas.Image = ModHelper.BuatGambarEmptyState(236, 174, "Belum Ada Foto KTP/SIM")
-        base64Identitas = String.Empty
     End Sub
 
     Private Sub btnSimpan_Click(sender As Object, e As EventArgs) Handles btnSimpan.Click
@@ -108,12 +93,10 @@ Public Class FrmCustomerDialog
         Try
             Dim params As New Dictionary(Of String, Object) From {
                 {"p_customer_id", customerId},
-                {"p_nik", txtNoIdentitas.Text.Trim()},
                 {"p_nama", txtNamaLengkap.Text.Trim()},
                 {"p_telepon", txtNoTelepon.Text.Trim()},
                 {"p_email", txtEmail.Text.Trim()},
-                {"p_alamat", txtAlamat.Text.Trim()},
-                {"p_foto", If(String.IsNullOrWhiteSpace(base64Identitas), String.Empty, base64Identitas)}
+                {"p_alamat", txtAlamat.Text.Trim()}
             }
 
             Using doc As JsonDocument = SupabaseApi.CallRpcObject("rpc_simpan_pelanggan", params)
@@ -126,11 +109,14 @@ Public Class FrmCustomerDialog
             Me.DialogResult = DialogResult.OK
             Me.Close()
         Catch ex As Exception
-            If ex.Message.Contains("DUPLICATE_NIK", StringComparison.OrdinalIgnoreCase) Then
-                Dim pesanBersih As String = ex.Message.Replace("DUPLICATE_NIK:", String.Empty).Trim()
-                errCustomer.SetError(txtNoIdentitas, "Nomor identitas sudah terdaftar pada pelanggan lain.")
-                MessageBox.Show(pesanBersih, "Duplikasi Data", MessageBoxButtons.OK, MessageBoxIcon.Warning)
-                txtNoIdentitas.Focus()
+            If ex.Message.Contains("DUPLICATE_PHONE", StringComparison.OrdinalIgnoreCase) Then
+                Dim pesanBersih As String = ex.Message.Replace("DUPLICATE_PHONE:", String.Empty).Trim()
+                If String.IsNullOrWhiteSpace(pesanBersih) Then
+                    pesanBersih = "Nomor telepon tersebut sudah terdaftar pada pelanggan lain."
+                End If
+                errCustomer.SetError(txtNoTelepon, pesanBersih)
+                MessageBox.Show(pesanBersih, "Duplikasi Nomor Telepon", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                txtNoTelepon.Focus()
                 Return
             End If
             MessageBox.Show("Gagal menyimpan data pelanggan:" & Environment.NewLine & ex.Message, "Kesalahan Database", MessageBoxButtons.OK, MessageBoxIcon.Error)
@@ -141,18 +127,13 @@ Public Class FrmCustomerDialog
         errCustomer.Clear()
         Dim valid As Boolean = True
 
-        If String.IsNullOrWhiteSpace(txtNoIdentitas.Text) Then
-            errCustomer.SetError(txtNoIdentitas, "Nomor identitas (NIK / SIM) wajib diisi.")
-            valid = False
-        End If
-
         If String.IsNullOrWhiteSpace(txtNamaLengkap.Text) Then
             errCustomer.SetError(txtNamaLengkap, "Nama lengkap pelanggan wajib diisi.")
             valid = False
         End If
 
         If String.IsNullOrWhiteSpace(txtNoTelepon.Text) Then
-            errCustomer.SetError(txtNoTelepon, "Nomor telepon pelanggan wajib diisi.")
+            errCustomer.SetError(txtNoTelepon, "Nomor telepon / WhatsApp pelanggan wajib diisi.")
             valid = False
         End If
 
@@ -167,12 +148,5 @@ Public Class FrmCustomerDialog
     Private Sub btnBatal_Click(sender As Object, e As EventArgs) Handles btnBatal.Click
         Me.DialogResult = DialogResult.Cancel
         Me.Close()
-    End Sub
-
-    Private Sub FrmCustomerDialog_FormClosing(sender As Object, e As FormClosingEventArgs) Handles MyBase.FormClosing
-        If picFotoIdentitas.Image IsNot Nothing Then
-            picFotoIdentitas.Image.Dispose()
-            picFotoIdentitas.Image = Nothing
-        End If
     End Sub
 End Class

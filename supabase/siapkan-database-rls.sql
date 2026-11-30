@@ -1,5 +1,5 @@
 -- =============================================================================
--- RENTFLOW - SKRIP KEAMANAN SUPABASE (AUTH + RLS + RPC + PRIVASI PELANGGAN)
+-- RENTFLOW - SKRIP KEAMANAN SUPABASE (AUTH + RLS + RPC + CRM ZERO SENSITIVE ID)
 -- Jalankan skrip ini di: Supabase Dashboard -> SQL Editor -> New query -> Run
 -- =============================================================================
 
@@ -12,6 +12,33 @@ ALTER TABLE public.users ADD COLUMN IF NOT EXISTS auth_user_id UUID UNIQUE;
 ALTER TABLE public.users ADD COLUMN IF NOT EXISTS email VARCHAR(150);
 ALTER TABLE public.users ALTER COLUMN password_hash SET DEFAULT 'SUPABASE_AUTH';
 ALTER TABLE public.users ALTER COLUMN password_hash DROP NOT NULL;
+
+-- Zero Sensitive ID Storage pada public.customers (tidak menyimpan NIK maupun foto KTP/SIM)
+ALTER TABLE public.customers ALTER COLUMN identity_number DROP NOT NULL;
+ALTER TABLE public.customers ALTER COLUMN id_card_base64 DROP NOT NULL;
+
+DO $$
+DECLARE
+    r RECORD;
+BEGIN
+    FOR r IN
+        SELECT con.conname
+        FROM pg_constraint con
+        INNER JOIN pg_class rel ON rel.oid = con.conrelid
+        INNER JOIN pg_namespace nsp ON nsp.oid = rel.relnamespace
+        WHERE nsp.nspname = 'public'
+          AND rel.relname = 'customers'
+          AND con.contype = 'u'
+          AND pg_get_constraintdef(con.oid) ILIKE '%identity_number%'
+    LOOP
+        EXECUTE format('ALTER TABLE public.customers DROP CONSTRAINT IF EXISTS %I', r.conname);
+    END LOOP;
+END $$;
+
+UPDATE public.customers
+SET identity_number = NULL,
+    id_card_base64 = NULL
+WHERE identity_number IS NOT NULL OR id_card_base64 IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS public.drivers (
     driver_id SERIAL PRIMARY KEY,
@@ -42,6 +69,7 @@ ALTER TABLE public.rentals ADD COLUMN IF NOT EXISTS driver_id INT NULL REFERENCE
 ALTER TABLE public.rentals ADD COLUMN IF NOT EXISTS driver_fee_per_day NUMERIC(12,2) NOT NULL DEFAULT 0;
 ALTER TABLE public.rentals ADD COLUMN IF NOT EXISTS promo_code VARCHAR(40) NULL;
 ALTER TABLE public.rentals ADD COLUMN IF NOT EXISTS discount_amount NUMERIC(12,2) NOT NULL DEFAULT 0;
+ALTER TABLE public.rentals ADD COLUMN IF NOT EXISTS collateral_type VARCHAR(100) NOT NULL DEFAULT 'KTP Asli (Dititipkan di Toko)';
 
 -- Isi data awal sopir & promo jika tabel masih kosong
 INSERT INTO public.drivers (full_name, phone_number, license_number, daily_rate, status, notes)
@@ -298,80 +326,61 @@ BEGIN
 END;
 $$;
 
--- Helper redaksi otomatis data sensitif pelanggan (KTP/SIM & NIK) setelah sewa selesai
--- Data marketing (Nama, No. Telepon, Email, Alamat, Riwayat Sewa) tetap dipertahankan
-CREATE OR REPLACE FUNCTION public.fn_redaksi_privasi_pelanggan(p_customer_id INT)
+-- Helper sinkronisasi status kendaraan agar akurat saat multi-booking, batal, kembali, dan servis
+CREATE OR REPLACE FUNCTION public.fn_sinkronkan_status_kendaraan(p_vehicle_id INT)
 RETURNS VOID
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public
 AS $$
 DECLARE
-    v_sewa_aktif INT;
-    v_sewa_selesai INT;
-    v_nik_lama TEXT;
-    v_nik_bersih TEXT;
-    v_empat_akhir TEXT;
+    v_ada_servis BOOLEAN := FALSE;
+    v_ada_active BOOLEAN := FALSE;
+    v_ada_reserved BOOLEAN := FALSE;
+    v_status_baru TEXT := 'Available';
 BEGIN
-    IF p_customer_id IS NULL OR p_customer_id <= 0 THEN
+    IF p_vehicle_id IS NULL OR p_vehicle_id <= 0 THEN
         RETURN;
     END IF;
 
-    -- Pastikan pelanggan tidak sedang memiliki sewa Reserved atau Active
-    SELECT COUNT(*)::INT INTO v_sewa_aktif
-    FROM public.rentals
-    WHERE customer_id = p_customer_id
-      AND status IN ('Reserved', 'Active');
+    SELECT EXISTS (
+        SELECT 1
+        FROM public.operational_expenses
+        WHERE vehicle_id = p_vehicle_id
+          AND LOWER(COALESCE(expense_category, '')) = 'servis kendaraan'
+          AND LOWER(COALESCE(maintenance_status, '')) = 'dalam proses'
+    ) INTO v_ada_servis;
 
-    IF v_sewa_aktif > 0 THEN
-        RETURN;
-    END IF;
-
-    -- Pastikan pelanggan memang sudah pernah menyelesaikan / membatalkan sewa
-    SELECT COUNT(*)::INT INTO v_sewa_selesai
-    FROM public.rentals
-    WHERE customer_id = p_customer_id
-      AND status IN ('Completed', 'Cancelled');
-
-    IF v_sewa_selesai <= 0 THEN
-        RETURN;
-    END IF;
-
-    SELECT COALESCE(identity_number, '') INTO v_nik_lama
-    FROM public.customers
-    WHERE customer_id = p_customer_id
-    LIMIT 1;
-
-    -- Ambil 4 karakter terakhir dari bagian utama NIK/SIM sebelum tanda (ID#...)
-    v_nik_bersih := REGEXP_REPLACE(SPLIT_PART(v_nik_lama, ' (ID#', 1), '\*', '', 'g');
-    v_nik_bersih := TRIM(v_nik_bersih);
-    IF LENGTH(v_nik_bersih) >= 4 THEN
-        v_empat_akhir := RIGHT(v_nik_bersih, 4);
-    ELSIF LENGTH(v_nik_bersih) > 0 THEN
-        v_empat_akhir := v_nik_bersih;
+    IF v_ada_servis THEN
+        v_status_baru := 'Maintenance';
     ELSE
-        v_empat_akhir := '0000';
+        SELECT EXISTS (
+            SELECT 1 FROM public.rentals WHERE vehicle_id = p_vehicle_id AND status = 'Active'
+        ) INTO v_ada_active;
+
+        IF v_ada_active THEN
+            v_status_baru := 'Rented';
+        ELSE
+            SELECT EXISTS (
+                SELECT 1 FROM public.rentals WHERE vehicle_id = p_vehicle_id AND status = 'Reserved'
+            ) INTO v_ada_reserved;
+
+            IF v_ada_reserved THEN
+                v_status_baru := 'Reserved';
+            ELSE
+                v_status_baru := 'Available';
+            END IF;
+        END IF;
     END IF;
 
-    UPDATE public.customers
-    SET id_card_base64 = NULL,
-        identity_number = '************' || v_empat_akhir || ' (ID#' || customer_id::TEXT || ')'
-    WHERE customer_id = p_customer_id
-      AND (id_card_base64 IS NOT NULL OR identity_number NOT LIKE '************%(ID#%');
+    UPDATE public.vehicles
+    SET status = v_status_baru
+    WHERE vehicle_id = p_vehicle_id;
 END;
 $$;
 
--- Terapkan redaksi privasi pada data pelanggan lama yang seluruh sewanya sudah selesai
-DO $$
-DECLARE
-    r RECORD;
-BEGIN
-    FOR r IN
-        SELECT DISTINCT customer_id FROM public.rentals WHERE status IN ('Completed', 'Cancelled')
-    LOOP
-        PERFORM public.fn_redaksi_privasi_pelanggan(r.customer_id);
-    END LOOP;
-END $$;
+-- Hapus fungsi lama redaksi privasi pelanggan jika pernah dibuat sebelumnya
+DROP FUNCTION IF EXISTS public.fn_redaksi_privasi_pelanggan(INT);
 
 -- -----------------------------------------------------------------------------
 -- 4. AKTIFKAN ROW LEVEL SECURITY (RLS) & REVOKE AKSES ANON DI SEMUA 9 TABEL
@@ -1008,6 +1017,27 @@ BEGIN
             p_tarif, p_denda, TRIM(p_status), TRIM(COALESCE(p_catatan, '')), v_foto
         );
     ELSE
+        IF EXISTS (
+            SELECT 1 FROM public.operational_expenses
+            WHERE vehicle_id = p_vehicle_id
+              AND LOWER(COALESCE(expense_category, '')) = 'servis kendaraan'
+              AND LOWER(COALESCE(maintenance_status, '')) = 'dalam proses'
+        ) AND LOWER(TRIM(COALESCE(p_status, ''))) <> 'maintenance' THEN
+            RAISE EXCEPTION 'Status kendaraan tidak dapat diubah manual karena masih ada servis Dalam Proses di menu Operasional.';
+        END IF;
+
+        IF EXISTS (
+            SELECT 1 FROM public.rentals WHERE vehicle_id = p_vehicle_id AND status = 'Active'
+        ) AND LOWER(TRIM(COALESCE(p_status, ''))) <> 'rented' THEN
+            RAISE EXCEPTION 'Status kendaraan tidak dapat diubah manual karena sedang digunakan pada transaksi Active.';
+        END IF;
+
+        IF EXISTS (
+            SELECT 1 FROM public.rentals WHERE vehicle_id = p_vehicle_id AND status = 'Reserved'
+        ) AND LOWER(TRIM(COALESCE(p_status, ''))) = 'available' THEN
+            RAISE EXCEPTION 'Kendaraan masih memiliki booking Reserved. Batalkan booking terlebih dahulu jika ingin mengubah status menjadi Available.';
+        END IF;
+
         UPDATE public.vehicles
         SET plate_number = v_plat,
             brand = TRIM(p_merek),
@@ -1055,8 +1085,12 @@ BEGIN
 END;
 $$;
 
--- 5.4 Pelanggan (Customers) & Privasi
-CREATE OR REPLACE FUNCTION public.rpc_daftar_pelanggan(p_cari TEXT DEFAULT '')
+-- 5.4 Pelanggan (Customers & CRM)
+DROP FUNCTION IF EXISTS public.rpc_daftar_pelanggan(TEXT);
+CREATE OR REPLACE FUNCTION public.rpc_daftar_pelanggan(
+    p_cari TEXT DEFAULT '',
+    p_filter TEXT DEFAULT ''
+)
 RETURNS JSONB
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -1064,6 +1098,7 @@ SET search_path = public
 AS $$
 DECLARE
     v_cari TEXT := TRIM(COALESCE(p_cari, ''));
+    v_filter TEXT := LOWER(TRIM(COALESCE(p_filter, '')));
     v_result JSONB;
 BEGIN
     PERFORM public.fn_require_active_user();
@@ -1071,17 +1106,26 @@ BEGIN
     SELECT COALESCE(jsonb_agg(row_to_json(t)), '[]'::jsonb) INTO v_result
     FROM (
         SELECT c.customer_id,
-               c.identity_number,
                c.full_name,
                c.phone_number,
-               COUNT(r.rental_id)::INT AS total_rentals
+               COALESCE(c.email, '') AS email,
+               COALESCE(c.address, '') AS address,
+               COUNT(r.rental_id)::INT AS total_rentals,
+               MAX(r.start_date) AS last_rental_date
         FROM public.customers c
         LEFT JOIN public.rentals r ON c.customer_id = r.customer_id
         WHERE v_cari = ''
-           OR c.identity_number ILIKE '%' || v_cari || '%'
            OR c.full_name ILIKE '%' || v_cari || '%'
            OR c.phone_number ILIKE '%' || v_cari || '%'
-        GROUP BY c.customer_id, c.identity_number, c.full_name, c.phone_number
+           OR COALESCE(c.email, '') ILIKE '%' || v_cari || '%'
+           OR COALESCE(c.address, '') ILIKE '%' || v_cari || '%'
+        GROUP BY c.customer_id, c.full_name, c.phone_number, c.email, c.address
+        HAVING (
+            v_filter = ''
+            OR v_filter IN ('semua', 'semua pelanggan')
+            OR (v_filter = 'pernah menyewa' AND COUNT(r.rental_id) > 0)
+            OR (v_filter = 'belum pernah sewa' AND COUNT(r.rental_id) = 0)
+        )
         ORDER BY LOWER(c.full_name) ASC, c.full_name ASC, c.customer_id ASC
     ) t;
 
@@ -1102,15 +1146,16 @@ BEGIN
 
     SELECT COALESCE(jsonb_agg(row_to_json(t)), '[]'::jsonb) INTO v_result
     FROM (
-        SELECT c.identity_number,
-               c.full_name,
+        SELECT c.full_name,
                c.phone_number,
                COALESCE(c.email, '') AS email,
                COALESCE(c.address, '') AS address,
-               COALESCE(c.id_card_base64, '') AS id_card_base64,
-               (c.id_card_base64 IS NULL AND c.identity_number LIKE '************%') AS is_privacy_redacted
+               COUNT(r.rental_id)::INT AS total_rentals,
+               MAX(r.start_date) AS last_rental_date
         FROM public.customers c
+        LEFT JOIN public.rentals r ON c.customer_id = r.customer_id
         WHERE c.customer_id = p_customer_id
+        GROUP BY c.customer_id, c.full_name, c.phone_number, c.email, c.address
         LIMIT 1
     ) t;
 
@@ -1148,14 +1193,13 @@ BEGIN
 END;
 $$;
 
+DROP FUNCTION IF EXISTS public.rpc_simpan_pelanggan(INT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT);
 CREATE OR REPLACE FUNCTION public.rpc_simpan_pelanggan(
     p_customer_id INT,
-    p_nik TEXT,
     p_nama TEXT,
     p_telepon TEXT,
     p_email TEXT,
-    p_alamat TEXT,
-    p_foto TEXT
+    p_alamat TEXT
 )
 RETURNS JSONB
 LANGUAGE plpgsql
@@ -1163,31 +1207,35 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 DECLARE
-    v_nik TEXT := TRIM(COALESCE(p_nik, ''));
-    v_foto TEXT := NULLIF(TRIM(COALESCE(p_foto, '')), '');
+    v_telepon TEXT := TRIM(COALESCE(p_telepon, ''));
+    v_digit TEXT := REGEXP_REPLACE(TRIM(COALESCE(p_telepon, '')), '\D', '', 'g');
     v_id_out INT;
 BEGIN
     PERFORM public.fn_require_active_user();
 
     IF EXISTS (
         SELECT 1 FROM public.customers
-        WHERE identity_number = v_nik AND customer_id <> COALESCE(p_customer_id, 0)
+        WHERE customer_id <> COALESCE(p_customer_id, 0)
+          AND (
+              LOWER(TRIM(COALESCE(phone_number, ''))) = LOWER(v_telepon)
+              OR (v_digit <> '' AND REGEXP_REPLACE(COALESCE(phone_number, ''), '\D', '', 'g') = v_digit)
+          )
     ) THEN
-        RAISE EXCEPTION 'DUPLICATE_NIK:Nomor identitas (NIK / SIM) tersebut sudah terdaftar di sistem.';
+        RAISE EXCEPTION 'DUPLICATE_PHONE:Nomor telepon tersebut sudah terdaftar pada pelanggan lain.';
     END IF;
 
     IF COALESCE(p_customer_id, 0) <= 0 THEN
         INSERT INTO public.customers (identity_number, full_name, phone_number, email, address, id_card_base64)
-        VALUES (v_nik, TRIM(p_nama), TRIM(p_telepon), TRIM(COALESCE(p_email, '')), TRIM(COALESCE(p_alamat, '')), v_foto)
+        VALUES (NULL, TRIM(p_nama), v_telepon, TRIM(COALESCE(p_email, '')), TRIM(COALESCE(p_alamat, '')), NULL)
         RETURNING customer_id INTO v_id_out;
     ELSE
         UPDATE public.customers
-        SET identity_number = v_nik,
+        SET identity_number = NULL,
             full_name = TRIM(p_nama),
-            phone_number = TRIM(p_telepon),
+            phone_number = v_telepon,
             email = TRIM(COALESCE(p_email, '')),
             address = TRIM(COALESCE(p_alamat, '')),
-            id_card_base64 = v_foto
+            id_card_base64 = NULL
         WHERE customer_id = p_customer_id
         RETURNING customer_id INTO v_id_out;
     END IF;
@@ -1288,6 +1336,12 @@ BEGIN
         INSERT INTO public.drivers (full_name, phone_number, license_number, daily_rate, status, notes)
         VALUES (TRIM(p_nama), TRIM(p_telp), TRIM(p_sim), p_tarif, TRIM(p_status), TRIM(COALESCE(p_notes, '')));
     ELSE
+        IF EXISTS (
+            SELECT 1 FROM public.rentals WHERE driver_id = p_driver_id AND status = 'Active'
+        ) AND LOWER(TRIM(COALESCE(p_status, ''))) <> 'on duty' THEN
+            RAISE EXCEPTION 'Status sopir tidak dapat diubah manual karena sedang bertugas pada transaksi sewa Active.';
+        END IF;
+
         UPDATE public.drivers
         SET full_name = TRIM(p_nama),
             phone_number = TRIM(p_telp),
@@ -1579,9 +1633,11 @@ BEGIN
     SELECT COALESCE(jsonb_agg(row_to_json(t)), '[]'::jsonb) INTO v_result
     FROM (
         SELECT customer_id,
-               (full_name || ' - ' || identity_number) AS display_name
+               full_name,
+               COALESCE(phone_number, '') AS phone_number,
+               (full_name || ' - ' || COALESCE(phone_number, '-')) AS display_name
         FROM public.customers
-        ORDER BY full_name ASC
+        ORDER BY LOWER(full_name) ASC, full_name ASC, customer_id ASC
     ) t;
 
     RETURN v_result;
@@ -1712,6 +1768,7 @@ BEGIN
 END;
 $$;
 
+DROP FUNCTION IF EXISTS public.rpc_simpan_sewa_baru(INT, INT, INT, NUMERIC, TEXT, NUMERIC, DATE, DATE, INT, NUMERIC, NUMERIC, NUMERIC, NUMERIC, TEXT, TEXT);
 CREATE OR REPLACE FUNCTION public.rpc_simpan_sewa_baru(
     p_customer_id INT,
     p_vehicle_id INT,
@@ -1727,7 +1784,8 @@ CREATE OR REPLACE FUNCTION public.rpc_simpan_sewa_baru(
     p_dp NUMERIC,
     p_sisa NUMERIC,
     p_metode_bayar TEXT,
-    p_notes TEXT
+    p_notes TEXT,
+    p_collateral_type TEXT DEFAULT 'KTP Asli (Dititipkan di Toko)'
 )
 RETURNS JSONB
 LANGUAGE plpgsql
@@ -1740,11 +1798,21 @@ DECLARE
     v_urutan INT;
     v_kode_sewa TEXT;
     v_status_sewa TEXT;
-    v_status_unit TEXT;
+    v_status_unit_saat_ini TEXT;
     v_rental_id INT;
     v_promo TEXT := NULLIF(UPPER(TRIM(COALESCE(p_promo_code, ''))), '');
+    v_collateral TEXT := COALESCE(NULLIF(TRIM(COALESCE(p_collateral_type, '')), ''), 'KTP Asli (Dititipkan di Toko)');
 BEGIN
     v_user_id := public.fn_require_active_user();
+
+    SELECT status INTO v_status_unit_saat_ini
+    FROM public.vehicles
+    WHERE vehicle_id = p_vehicle_id
+    LIMIT 1;
+
+    IF LOWER(COALESCE(v_status_unit_saat_ini, '')) = 'maintenance' THEN
+        RAISE EXCEPTION 'Unit kendaraan sedang berstatus Maintenance dan belum dapat disewakan.';
+    END IF;
 
     IF EXISTS (
         SELECT 1 FROM public.rentals
@@ -1771,13 +1839,12 @@ BEGIN
 
     v_kode_sewa := v_prefix || LPAD(v_urutan::TEXT, 3, '0');
     v_status_sewa := CASE WHEN p_start_date > CURRENT_DATE THEN 'Reserved' ELSE 'Active' END;
-    v_status_unit := CASE WHEN p_start_date > CURRENT_DATE THEN 'Reserved' ELSE 'Rented' END;
 
     INSERT INTO public.rentals (
         rental_code, customer_id, vehicle_id, driver_id, driver_fee_per_day,
         promo_code, discount_amount, user_id, start_date, end_date,
         duration_days, daily_rate_snapshot, total_rent_cost, dp_paid,
-        remaining_balance, status, notes
+        remaining_balance, status, notes, collateral_type
     )
     VALUES (
         v_kode_sewa,
@@ -1796,7 +1863,8 @@ BEGIN
         p_dp,
         p_sisa,
         v_status_sewa,
-        TRIM(COALESCE(p_notes, ''))
+        TRIM(COALESCE(p_notes, '')),
+        v_collateral
     )
     RETURNING rental_id INTO v_rental_id;
 
@@ -1810,7 +1878,7 @@ BEGIN
         );
     END IF;
 
-    UPDATE public.vehicles SET status = v_status_unit WHERE vehicle_id = p_vehicle_id;
+    PERFORM public.fn_sinkronkan_status_kendaraan(p_vehicle_id);
 
     IF COALESCE(p_driver_id, 0) > 0 THEN
         PERFORM public.fn_sinkronkan_status_sopir(p_driver_id);
@@ -1916,7 +1984,9 @@ BEGIN
     FROM (
         SELECT r.rental_id, r.rental_code, r.vehicle_id, COALESCE(r.driver_id, 0) AS driver_id,
                r.end_date, r.remaining_balance,
-               c.full_name, c.identity_number, v.plate_number, v.brand, v.model, v.late_fee_per_day
+               c.full_name, COALESCE(c.phone_number, '-') AS phone_number,
+               COALESCE(r.collateral_type, 'KTP Asli (Dititipkan di Toko)') AS collateral_type,
+               v.plate_number, v.brand, v.model, v.late_fee_per_day
         FROM public.rentals r
         INNER JOIN public.customers c ON r.customer_id = c.customer_id
         INNER JOIN public.vehicles v ON r.vehicle_id = v.vehicle_id
@@ -1949,13 +2019,12 @@ DECLARE
     v_user_id INT;
     v_vehicle_id INT := 0;
     v_driver_id INT := 0;
-    v_customer_id INT := 0;
     v_tipe_bayar TEXT;
 BEGIN
     v_user_id := public.fn_require_active_user();
 
-    SELECT vehicle_id, COALESCE(driver_id, 0), customer_id
-    INTO v_vehicle_id, v_driver_id, v_customer_id
+    SELECT vehicle_id, COALESCE(driver_id, 0)
+    INTO v_vehicle_id, v_driver_id
     FROM public.rentals
     WHERE rental_id = p_rental_id
     LIMIT 1;
@@ -1991,18 +2060,10 @@ BEGIN
         remaining_balance = 0
     WHERE rental_id = p_rental_id;
 
-    UPDATE public.vehicles
-    SET status = 'Available'
-    WHERE vehicle_id = v_vehicle_id;
+    PERFORM public.fn_sinkronkan_status_kendaraan(v_vehicle_id);
 
     IF v_driver_id > 0 THEN
         PERFORM public.fn_sinkronkan_status_sopir(v_driver_id);
-    END IF;
-
-    -- OTOMATISASI PRIVASI PASCA-PENGEMBALIAN:
-    -- Hapus foto KTP/SIM & masking NIK jika pelanggan tidak lagi punya sewa aktif/reservasi
-    IF v_customer_id > 0 THEN
-        PERFORM public.fn_redaksi_privasi_pelanggan(v_customer_id);
     END IF;
 
     RETURN jsonb_build_object('success', TRUE);
@@ -2104,28 +2165,36 @@ AS $$
 DECLARE
     v_vehicle_id INT := 0;
     v_driver_id INT := 0;
-    v_customer_id INT := 0;
+    v_status_sewa TEXT := '';
 BEGIN
     PERFORM public.fn_require_active_user();
 
-    SELECT vehicle_id, COALESCE(driver_id, 0), customer_id
-    INTO v_vehicle_id, v_driver_id, v_customer_id
+    SELECT vehicle_id, COALESCE(driver_id, 0), COALESCE(status, '')
+    INTO v_vehicle_id, v_driver_id, v_status_sewa
     FROM public.rentals
     WHERE rental_id = p_rental_id
     LIMIT 1;
 
+    IF COALESCE(v_vehicle_id, 0) <= 0 THEN
+        RAISE EXCEPTION 'Data transaksi sewa tidak ditemukan.';
+    END IF;
+
+    IF v_status_sewa NOT IN ('Active', 'Reserved') THEN
+        RAISE EXCEPTION 'Hanya transaksi berstatus Active atau Reserved yang dapat dibatalkan.';
+    END IF;
+
+    IF v_status_sewa = 'Active' AND NOT public.fn_is_admin() THEN
+        RAISE EXCEPTION 'Hanya Admin yang dapat membatalkan transaksi yang sudah berjalan (Active).';
+    END IF;
+
     UPDATE public.rentals SET status = 'Cancelled' WHERE rental_id = p_rental_id;
 
     IF v_vehicle_id > 0 THEN
-        UPDATE public.vehicles SET status = 'Available' WHERE vehicle_id = v_vehicle_id;
+        PERFORM public.fn_sinkronkan_status_kendaraan(v_vehicle_id);
     END IF;
 
     IF v_driver_id > 0 THEN
         PERFORM public.fn_sinkronkan_status_sopir(v_driver_id);
-    END IF;
-
-    IF v_customer_id > 0 THEN
-        PERFORM public.fn_redaksi_privasi_pelanggan(v_customer_id);
     END IF;
 
     RETURN jsonb_build_object('success', TRUE);
@@ -2154,8 +2223,21 @@ BEGIN
         RETURN jsonb_build_object('success', FALSE, 'message', 'Transaksi ini tidak lagi berstatus Reserved.');
     END IF;
 
+    IF EXISTS (
+        SELECT 1 FROM public.vehicles WHERE vehicle_id = v_vehicle_id AND LOWER(COALESCE(status, '')) = 'maintenance'
+    ) THEN
+        RETURN jsonb_build_object('success', FALSE, 'message', 'Kendaraan sedang dalam status Maintenance sehingga belum dapat diserahkan.');
+    END IF;
+
+    IF EXISTS (
+        SELECT 1 FROM public.rentals
+        WHERE vehicle_id = v_vehicle_id AND rental_id <> p_rental_id AND status = 'Active'
+    ) THEN
+        RETURN jsonb_build_object('success', FALSE, 'message', 'Kendaraan masih digunakan pada transaksi Active lain yang belum dikembalikan.');
+    END IF;
+
     UPDATE public.rentals SET status = 'Active' WHERE rental_id = p_rental_id;
-    UPDATE public.vehicles SET status = 'Rented' WHERE vehicle_id = v_vehicle_id;
+    PERFORM public.fn_sinkronkan_status_kendaraan(v_vehicle_id);
 
     IF v_driver_id > 0 THEN
         PERFORM public.fn_sinkronkan_status_sopir(v_driver_id);
@@ -2183,7 +2265,9 @@ BEGIN
                COALESCE(r.promo_code, '') AS promo_code, COALESCE(r.discount_amount, 0) AS discount_amount,
                r.total_rent_cost, r.dp_paid, r.remaining_balance, r.status, COALESCE(r.notes, '') AS notes,
                GREATEST(COALESCE((SELECT SUM(p.amount) FROM public.payments p WHERE p.rental_id = r.rental_id), 0), r.dp_paid) AS total_paid_actual,
-               c.full_name AS customer_name, c.identity_number, c.phone_number, COALESCE(c.address, '-') AS customer_address,
+               c.full_name AS customer_name,
+               COALESCE(r.collateral_type, 'KTP Asli (Dititipkan di Toko)') AS collateral_type,
+               c.phone_number, COALESCE(c.address, '-') AS customer_address,
                v.plate_number, v.brand, v.model, v.category, v.manufacture_year, v.transmission, v.late_fee_per_day,
                COALESCE(u.full_name, 'Petugas Operasional') AS officer_name,
                rt.return_id, rt.actual_return_date, COALESCE(rt.late_days, 0) AS late_days,
@@ -2446,11 +2530,30 @@ BEGIN
         WHERE vehicle_id = p_vehicle_id
         LIMIT 1;
 
-        IF LOWER(COALESCE(v_stat_unit, '')) = 'rented' THEN
+        IF LOWER(COALESCE(v_stat_unit, '')) = 'rented' OR EXISTS (
+            SELECT 1 FROM public.rentals WHERE vehicle_id = p_vehicle_id AND status = 'Active'
+        ) THEN
             RETURN jsonb_build_object(
                 'success', FALSE,
                 'code', 'VEHICLE_RENTED',
-                'plate_number', COALESCE(v_plat_unit, '')
+                'plate_number', COALESCE(v_plat_unit, ''),
+                'message', 'Kendaraan ' || COALESCE(v_plat_unit, '') || ' saat ini sedang berstatus Rented (disewa pelanggan).' || E'\n' ||
+                           'Selesaikan pengembalian unit terlebih dahulu atau pilih status servis ''Selesai''.'
+            );
+        END IF;
+
+        IF EXISTS (
+            SELECT 1 FROM public.rentals
+            WHERE vehicle_id = p_vehicle_id
+              AND status = 'Reserved'
+              AND start_date <= p_expense_date AND end_date >= p_expense_date
+        ) THEN
+            RETURN jsonb_build_object(
+                'success', FALSE,
+                'code', 'VEHICLE_RESERVED',
+                'plate_number', COALESCE(v_plat_unit, ''),
+                'message', 'Kendaraan ' || COALESCE(v_plat_unit, '') || ' memiliki jadwal booking Reserved pada tanggal servis tersebut.' || E'\n' ||
+                           'Sesuaikan jadwal reservasi terlebih dahulu atau pilih status servis ''Selesai''.'
             );
         END IF;
     END IF;
@@ -2472,7 +2575,7 @@ BEGIN
     );
 
     IF v_is_servis AND COALESCE(p_vehicle_id, 0) > 0 AND LOWER(v_stat_servis) = 'dalam proses' THEN
-        UPDATE public.vehicles SET status = 'Maintenance' WHERE vehicle_id = p_vehicle_id;
+        PERFORM public.fn_sinkronkan_status_kendaraan(p_vehicle_id);
     END IF;
 
     RETURN jsonb_build_object('success', TRUE);
@@ -2493,9 +2596,7 @@ BEGIN
     WHERE expense_id = p_expense_id;
 
     IF COALESCE(p_vehicle_id, 0) > 0 THEN
-        UPDATE public.vehicles
-        SET status = 'Available'
-        WHERE vehicle_id = p_vehicle_id;
+        PERFORM public.fn_sinkronkan_status_kendaraan(p_vehicle_id);
     END IF;
 
     RETURN jsonb_build_object('success', TRUE);
@@ -2508,8 +2609,21 @@ LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public
 AS $$
+DECLARE
+    v_kat TEXT := '';
+    v_stat_servis TEXT := '';
 BEGIN
     PERFORM public.fn_require_admin();
+
+    SELECT LOWER(COALESCE(expense_category, '')), LOWER(COALESCE(maintenance_status, ''))
+    INTO v_kat, v_stat_servis
+    FROM public.operational_expenses
+    WHERE expense_id = p_expense_id
+    LIMIT 1;
+
+    IF v_kat = 'servis kendaraan' AND v_stat_servis = 'dalam proses' THEN
+        RAISE EXCEPTION 'Catatan servis yang masih Dalam Proses tidak dapat dihapus. Selesaikan servis terlebih dahulu.';
+    END IF;
 
     DELETE FROM public.operational_expenses WHERE expense_id = p_expense_id;
     RETURN jsonb_build_object('success', TRUE);

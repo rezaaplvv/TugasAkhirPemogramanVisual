@@ -5,6 +5,7 @@ Imports System.Data
 
 Public Class FrmRentalDialog
     Private sedangMemuatData As Boolean = False
+    Private dtPelangganMaster As DataTable = Nothing
     Private kamusTarifKendaraan As New Dictionary(Of Integer, Decimal)()
     Private kamusTarifSopir As New Dictionary(Of Integer, Decimal)()
     Private durasiHari As Integer = 1
@@ -40,6 +41,8 @@ Public Class FrmRentalDialog
         btnBatal.FlatAppearance.MouseOverBackColor = ModTheme.ColorNeutralHover
         btnTambahPelangganCepat.FlatAppearance.MouseOverBackColor = ModTheme.ColorAccentSoft
         btnTerapkanPromo.FlatAppearance.MouseOverBackColor = ModTheme.ColorBackground
+        btnDpSetengah.FlatAppearance.MouseOverBackColor = ModTheme.ColorBackground
+        btnDpLunas.FlatAppearance.MouseOverBackColor = Color.FromArgb(220, 238, 226)
         Dim tipTambahPelanggan As New ToolTip()
         tipTambahPelanggan.SetToolTip(btnTambahPelangganCepat, "Tambah pelanggan baru secara cepat")
         errRental.Clear()
@@ -50,6 +53,10 @@ Public Class FrmRentalDialog
         dtpTanggalSelesai.Value = tanggalAwalDefault.AddDays(1)
         txtJumlahDp.Text = "0"
         cboMetodeBayar.SelectedIndex = 0
+        If cboJaminan.Items.Count > 0 Then
+            cboJaminan.SelectedIndex = 0
+        End If
+        txtCariPelangganSewa.Text = String.Empty
         txtKodePromo.Text = String.Empty
         LepasPromoTerpasang(False)
 
@@ -81,15 +88,61 @@ Public Class FrmRentalDialog
         End Try
     End Sub
 
-    Private Sub MuatDaftarPelanggan()
+    Private Sub MuatDaftarPelanggan(Optional idTerpilihPrioritas As Integer = 0)
         Try
-            Dim dt As DataTable = SupabaseApi.CallRpcDataTable("rpc_dropdown_pelanggan")
-            cboPelanggan.DisplayMember = "display_name"
-            cboPelanggan.ValueMember = "customer_id"
-            cboPelanggan.DataSource = dt
+            dtPelangganMaster = SupabaseApi.CallRpcDataTable("rpc_dropdown_pelanggan")
+            SaringDropdownPelanggan(idTerpilihPrioritas)
         Catch ex As Exception
             MessageBox.Show("Gagal memuat daftar pelanggan:" & Environment.NewLine & ex.Message, "Kesalahan Database", MessageBoxButtons.OK, MessageBoxIcon.Error)
         End Try
+    End Sub
+
+    Private Sub SaringDropdownPelanggan(Optional idTerpilihPrioritas As Integer = 0)
+        If dtPelangganMaster Is Nothing Then Return
+
+        Dim idSebelumnya As Integer = idTerpilihPrioritas
+        If idSebelumnya <= 0 AndAlso cboPelanggan.SelectedValue IsNot Nothing AndAlso TypeOf cboPelanggan.SelectedValue Is Integer Then
+            idSebelumnya = Convert.ToInt32(cboPelanggan.SelectedValue)
+        End If
+
+        Dim kataKunci As String = txtCariPelangganSewa.Text.Trim()
+        Dim dtSaring As DataTable = dtPelangganMaster.Clone()
+        Dim ketemuIdSebelumnya As Boolean = False
+
+        For Each row As DataRow In dtPelangganMaster.Rows
+            Dim nama As String = If(dtPelangganMaster.Columns.Contains("full_name"), Convert.ToString(row("full_name")), String.Empty)
+            Dim telp As String = If(dtPelangganMaster.Columns.Contains("phone_number"), Convert.ToString(row("phone_number")), String.Empty)
+            Dim label As String = If(dtPelangganMaster.Columns.Contains("display_name"), Convert.ToString(row("display_name")), String.Empty)
+
+            Dim cocok As Boolean = String.IsNullOrEmpty(kataKunci) OrElse
+                                   nama.IndexOf(kataKunci, StringComparison.OrdinalIgnoreCase) >= 0 OrElse
+                                   telp.IndexOf(kataKunci, StringComparison.OrdinalIgnoreCase) >= 0 OrElse
+                                   label.IndexOf(kataKunci, StringComparison.OrdinalIgnoreCase) >= 0
+
+            If cocok Then
+                dtSaring.ImportRow(row)
+                If ModHelper.ToSafeInteger(row("customer_id")) = idSebelumnya Then
+                    ketemuIdSebelumnya = True
+                End If
+            End If
+        Next
+
+        cboPelanggan.DisplayMember = "display_name"
+        cboPelanggan.ValueMember = "customer_id"
+        cboPelanggan.DataSource = dtSaring
+
+        If ketemuIdSebelumnya AndAlso idSebelumnya > 0 Then
+            cboPelanggan.SelectedValue = idSebelumnya
+        ElseIf dtSaring.Rows.Count > 0 Then
+            cboPelanggan.SelectedIndex = 0
+        Else
+            cboPelanggan.SelectedIndex = -1
+        End If
+    End Sub
+
+    Private Sub txtCariPelangganSewa_TextChanged(sender As Object, e As EventArgs) Handles txtCariPelangganSewa.TextChanged
+        If sedangMemuatData Then Return
+        SaringDropdownPelanggan()
     End Sub
 
     Private Sub MuatDaftarKendaraan()
@@ -221,6 +274,14 @@ Public Class FrmRentalDialog
 
     Private Sub dtpTanggalMulai_ValueChanged(sender As Object, e As EventArgs) Handles dtpTanggalMulai.ValueChanged
         If sedangMemuatData Then Return
+        If dtpTanggalSelesai.Value.Date < dtpTanggalMulai.Value.Date Then
+            sedangMemuatData = True
+            Try
+                dtpTanggalSelesai.Value = dtpTanggalMulai.Value.Date.AddDays(1)
+            Finally
+                sedangMemuatData = False
+            End Try
+        End If
         PerbaruiPilihanSesuaiTanggal()
     End Sub
 
@@ -232,6 +293,19 @@ Public Class FrmRentalDialog
     Private Sub txtJumlahDp_TextChanged(sender As Object, e As EventArgs) Handles txtJumlahDp.TextChanged
         If sedangMemuatData Then Return
         HitungRingkasanBiaya()
+    End Sub
+
+    Private Sub btnDpSetengah_Click(sender As Object, e As EventArgs) Handles btnDpSetengah.Click
+        HitungRingkasanBiaya()
+        Dim nilaiDp As Decimal = Math.Round(totalBiaya * 0.5D, 0, MidpointRounding.AwayFromZero)
+        txtJumlahDp.Text = Decimal.Truncate(nilaiDp).ToString("0")
+        cboMetodeBayar.Focus()
+    End Sub
+
+    Private Sub btnDpLunas_Click(sender As Object, e As EventArgs) Handles btnDpLunas.Click
+        HitungRingkasanBiaya()
+        txtJumlahDp.Text = Decimal.Truncate(totalBiaya).ToString("0")
+        cboMetodeBayar.Focus()
     End Sub
 
     Private Sub txtKodePromo_TextChanged(sender As Object, e As EventArgs) Handles txtKodePromo.TextChanged
@@ -409,6 +483,20 @@ Public Class FrmRentalDialog
         lblTotalBiaya.Text = ModHelper.FormatRupiah(totalBiaya)
         lblSisaTagihan.Text = ModHelper.FormatRupiah(sisaTagihan)
         lblSisaTagihan.ForeColor = If(sisaTagihan > 0D, ModTheme.ColorGold, Color.FromArgb(134, 239, 172))
+
+        If totalBiaya <= 0D Then
+            lblInfoStatusBayar.Text = "Pilih unit dan tanggal sewa untuk menghitung tagihan."
+            lblInfoStatusBayar.ForeColor = ModTheme.ColorTextSecondary
+        ElseIf sisaTagihan = 0D AndAlso nominalDp >= totalBiaya Then
+            lblInfoStatusBayar.Text = "Status Awal: Lunas di tempat (Sisa tagihan Rp 0)."
+            lblInfoStatusBayar.ForeColor = ModTheme.ColorSuccessDark
+        ElseIf nominalDp > 0D Then
+            lblInfoStatusBayar.Text = "DP tercatat. Sisa dapat dilunasi saat Ambil Unit, via Bayar Sisa, atau saat Pengembalian."
+            lblInfoStatusBayar.ForeColor = ModTheme.ColorAccentHover
+        Else
+            lblInfoStatusBayar.Text = "Tanpa DP: seluruh biaya sewa menjadi Sisa Tagihan."
+            lblInfoStatusBayar.ForeColor = ModTheme.ColorTextSecondary
+        End If
     End Sub
 
     Private Sub btnSimpan_Click(sender As Object, e As EventArgs) Handles btnSimpan.Click
@@ -500,6 +588,10 @@ Public Class FrmRentalDialog
                 End If
             End If
 
+            Dim jaminanTerpilih As String = If(cboJaminan.SelectedItem IsNot Nothing,
+                                               Convert.ToString(cboJaminan.SelectedItem).Trim(),
+                                               "KTP Asli (Dititipkan di Toko)")
+
             Dim paramsSimpan As New Dictionary(Of String, Object) From {
                 {"p_customer_id", customerIdTerpilih},
                 {"p_vehicle_id", vehicleIdTerpilih},
@@ -515,7 +607,8 @@ Public Class FrmRentalDialog
                 {"p_dp", nominalDp},
                 {"p_sisa", sisaTagihan},
                 {"p_metode_bayar", Convert.ToString(cboMetodeBayar.SelectedItem)},
-                {"p_notes", txtCatatan.Text.Trim()}
+                {"p_notes", txtCatatan.Text.Trim()},
+                {"p_collateral_type", jaminanTerpilih}
             }
 
             Using doc = SupabaseApi.CallRpcObject("rpc_simpan_sewa_baru", paramsSimpan)
@@ -534,6 +627,11 @@ Public Class FrmRentalDialog
 
         If cboPelanggan.SelectedValue Is Nothing OrElse Not (TypeOf cboPelanggan.SelectedValue Is Integer) Then
             errRental.SetError(cboPelanggan, "Pelanggan wajib dipilih.")
+            valid = False
+        End If
+
+        If cboJaminan.SelectedIndex < 0 Then
+            errRental.SetError(cboJaminan, "Pilih jenis jaminan / verifikasi fisik pelanggan di toko.")
             valid = False
         End If
 
@@ -577,11 +675,12 @@ Public Class FrmRentalDialog
     Private Sub btnTambahPelangganCepat_Click(sender As Object, e As EventArgs) Handles btnTambahPelangganCepat.Click
         Using dlg As New FrmCustomerDialog()
             dlg.customerId = 0
+            dlg.initialPhoneOrName = txtCariPelangganSewa.Text.Trim()
             If dlg.ShowDialog(Me) = DialogResult.OK Then
-                MuatDaftarPelanggan()
-                If dlg.savedCustomerId > 0 Then
-                    cboPelanggan.SelectedValue = dlg.savedCustomerId
-                End If
+                sedangMemuatData = True
+                txtCariPelangganSewa.Text = String.Empty
+                sedangMemuatData = False
+                MuatDaftarPelanggan(dlg.savedCustomerId)
             End If
         End Using
     End Sub

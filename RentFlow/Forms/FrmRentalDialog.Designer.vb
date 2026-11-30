@@ -25,8 +25,11 @@ Partial Class FrmRentalDialog
         Me.lblKodeSewa = New System.Windows.Forms.Label()
         Me.lblJudulDialog = New System.Windows.Forms.Label()
         Me.lblPelanggan = New System.Windows.Forms.Label()
-        Me.cboPelanggan = New Global.RentFlow.ModernComboBox()
+        Me.txtCariPelangganSewa = New Global.RentFlow.ModernTextBox()
         Me.btnTambahPelangganCepat = New Global.RentFlow.RoundedButton()
+        Me.cboPelanggan = New Global.RentFlow.ModernComboBox()
+        Me.lblJaminan = New System.Windows.Forms.Label()
+        Me.cboJaminan = New Global.RentFlow.ModernComboBox()
         Me.lblKendaraan = New System.Windows.Forms.Label()
         Me.cboKendaraan = New Global.RentFlow.ModernComboBox()
         Me.lblTanggalMulai = New System.Windows.Forms.Label()
@@ -59,8 +62,11 @@ Partial Class FrmRentalDialog
         Me.lblSisaTagihan = New System.Windows.Forms.Label()
         Me.lblJumlahDp = New System.Windows.Forms.Label()
         Me.txtJumlahDp = New Global.RentFlow.ModernTextBox()
+        Me.btnDpSetengah = New Global.RentFlow.RoundedButton()
+        Me.btnDpLunas = New Global.RentFlow.RoundedButton()
         Me.lblMetodeBayar = New System.Windows.Forms.Label()
         Me.cboMetodeBayar = New Global.RentFlow.ModernComboBox()
+        Me.lblInfoStatusBayar = New System.Windows.Forms.Label()
         Me.btnSimpan = New Global.RentFlow.RoundedButton()
         Me.btnBatal = New Global.RentFlow.RoundedButton()
         Me.errRental = New System.Windows.Forms.ErrorProvider(Me.components)
@@ -108,26 +114,28 @@ Partial Class FrmRentalDialog
         Me.lblPelanggan.AutoSize = True
         Me.lblPelanggan.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Bold)
         Me.lblPelanggan.ForeColor = System.Drawing.Color.FromArgb(CType(CType(33, Byte), Integer), CType(CType(24, Byte), Integer), CType(CType(18, Byte), Integer))
-        Me.lblPelanggan.Location = New System.Drawing.Point(24, 74)
+        Me.lblPelanggan.Location = New System.Drawing.Point(24, 68)
         Me.lblPelanggan.Name = "lblPelanggan"
-        Me.lblPelanggan.Size = New System.Drawing.Size(112, 17)
+        Me.lblPelanggan.Size = New System.Drawing.Size(173, 17)
         Me.lblPelanggan.TabIndex = 1
-        Me.lblPelanggan.Text = "Pilih Pelanggan *"
+        Me.lblPelanggan.Text = "Pilih Pelanggan (Cari / +) *"
         '
-        'cboPelanggan
+        'txtCariPelangganSewa
         '
-        Me.cboPelanggan.BackColor = System.Drawing.Color.White
-        Me.cboPelanggan.BorderColor = System.Drawing.Color.FromArgb(CType(CType(216, Byte), Integer), CType(CType(222, Byte), Integer), CType(CType(230, Byte), Integer))
-        Me.cboPelanggan.CornerRadius = 8
-        Me.cboPelanggan.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
-        Me.cboPelanggan.FocusBorderColor = System.Drawing.Color.FromArgb(CType(CType(201, Byte), Integer), CType(CType(75, Byte), Integer), CType(CType(39, Byte), Integer))
-        Me.cboPelanggan.Font = New System.Drawing.Font("Segoe UI", 9.5!)
-        Me.cboPelanggan.ForeColor = System.Drawing.Color.FromArgb(CType(CType(33, Byte), Integer), CType(CType(24, Byte), Integer), CType(CType(18, Byte), Integer))
-        Me.cboPelanggan.FormattingEnabled = True
-        Me.cboPelanggan.Location = New System.Drawing.Point(24, 96)
-        Me.cboPelanggan.Name = "cboPelanggan"
-        Me.cboPelanggan.Size = New System.Drawing.Size(352, 32)
-        Me.cboPelanggan.TabIndex = 2
+        Me.txtCariPelangganSewa.BackColor = System.Drawing.Color.White
+        Me.txtCariPelangganSewa.BorderColor = System.Drawing.Color.FromArgb(CType(CType(216, Byte), Integer), CType(CType(222, Byte), Integer), CType(CType(230, Byte), Integer))
+        Me.txtCariPelangganSewa.CornerRadius = 8
+        Me.txtCariPelangganSewa.FocusBorderColor = System.Drawing.Color.FromArgb(CType(CType(201, Byte), Integer), CType(CType(75, Byte), Integer), CType(CType(39, Byte), Integer))
+        Me.txtCariPelangganSewa.Font = New System.Drawing.Font("Segoe UI", 9.0!)
+        Me.txtCariPelangganSewa.ForeColor = System.Drawing.Color.FromArgb(CType(CType(33, Byte), Integer), CType(CType(24, Byte), Integer), CType(CType(18, Byte), Integer))
+        Me.txtCariPelangganSewa.IconChar = FontAwesome.Sharp.IconChar.MagnifyingGlass
+        Me.txtCariPelangganSewa.IconColor = System.Drawing.Color.FromArgb(CType(CType(110, Byte), Integer), CType(CType(98, Byte), Integer), CType(CType(89, Byte), Integer))
+        Me.txtCariPelangganSewa.Location = New System.Drawing.Point(24, 88)
+        Me.txtCariPelangganSewa.MaxLength = 80
+        Me.txtCariPelangganSewa.Name = "txtCariPelangganSewa"
+        Me.txtCariPelangganSewa.PlaceholderText = "Ketik nama atau no. telepon/WA pelanggan..."
+        Me.txtCariPelangganSewa.Size = New System.Drawing.Size(354, 30)
+        Me.txtCariPelangganSewa.TabIndex = 2
         '
         'btnTambahPelangganCepat
         '
@@ -145,22 +153,64 @@ Partial Class FrmRentalDialog
         Me.btnTambahPelangganCepat.IconColor = System.Drawing.Color.FromArgb(CType(CType(201, Byte), Integer), CType(CType(75, Byte), Integer), CType(CType(39, Byte), Integer))
         Me.btnTambahPelangganCepat.IconFont = FontAwesome.Sharp.IconFont.Auto
         Me.btnTambahPelangganCepat.IconSize = 15
-        Me.btnTambahPelangganCepat.Location = New System.Drawing.Point(388, 96)
+        Me.btnTambahPelangganCepat.Location = New System.Drawing.Point(386, 88)
         Me.btnTambahPelangganCepat.Name = "btnTambahPelangganCepat"
-        Me.btnTambahPelangganCepat.Size = New System.Drawing.Size(36, 32)
+        Me.btnTambahPelangganCepat.Size = New System.Drawing.Size(38, 30)
         Me.btnTambahPelangganCepat.TabIndex = 3
         Me.btnTambahPelangganCepat.Text = ""
         Me.btnTambahPelangganCepat.UseVisualStyleBackColor = False
+        '
+        'cboPelanggan
+        '
+        Me.cboPelanggan.BackColor = System.Drawing.Color.White
+        Me.cboPelanggan.BorderColor = System.Drawing.Color.FromArgb(CType(CType(216, Byte), Integer), CType(CType(222, Byte), Integer), CType(CType(230, Byte), Integer))
+        Me.cboPelanggan.CornerRadius = 8
+        Me.cboPelanggan.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
+        Me.cboPelanggan.FocusBorderColor = System.Drawing.Color.FromArgb(CType(CType(201, Byte), Integer), CType(CType(75, Byte), Integer), CType(CType(39, Byte), Integer))
+        Me.cboPelanggan.Font = New System.Drawing.Font("Segoe UI", 9.5!)
+        Me.cboPelanggan.ForeColor = System.Drawing.Color.FromArgb(CType(CType(33, Byte), Integer), CType(CType(24, Byte), Integer), CType(CType(18, Byte), Integer))
+        Me.cboPelanggan.FormattingEnabled = True
+        Me.cboPelanggan.Location = New System.Drawing.Point(24, 122)
+        Me.cboPelanggan.Name = "cboPelanggan"
+        Me.cboPelanggan.Size = New System.Drawing.Size(400, 32)
+        Me.cboPelanggan.TabIndex = 4
+        '
+        'lblJaminan
+        '
+        Me.lblJaminan.AutoSize = True
+        Me.lblJaminan.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Bold)
+        Me.lblJaminan.ForeColor = System.Drawing.Color.FromArgb(CType(CType(33, Byte), Integer), CType(CType(24, Byte), Integer), CType(CType(18, Byte), Integer))
+        Me.lblJaminan.Location = New System.Drawing.Point(24, 162)
+        Me.lblJaminan.Name = "lblJaminan"
+        Me.lblJaminan.Size = New System.Drawing.Size(222, 17)
+        Me.lblJaminan.TabIndex = 5
+        Me.lblJaminan.Text = "Jaminan / Verifikasi Fisik (di Toko) *"
+        '
+        'cboJaminan
+        '
+        Me.cboJaminan.BackColor = System.Drawing.Color.White
+        Me.cboJaminan.BorderColor = System.Drawing.Color.FromArgb(CType(CType(216, Byte), Integer), CType(CType(222, Byte), Integer), CType(CType(230, Byte), Integer))
+        Me.cboJaminan.CornerRadius = 8
+        Me.cboJaminan.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
+        Me.cboJaminan.FocusBorderColor = System.Drawing.Color.FromArgb(CType(CType(201, Byte), Integer), CType(CType(75, Byte), Integer), CType(CType(39, Byte), Integer))
+        Me.cboJaminan.Font = New System.Drawing.Font("Segoe UI", 9.5!)
+        Me.cboJaminan.ForeColor = System.Drawing.Color.FromArgb(CType(CType(33, Byte), Integer), CType(CType(24, Byte), Integer), CType(CType(18, Byte), Integer))
+        Me.cboJaminan.FormattingEnabled = True
+        Me.cboJaminan.Items.AddRange(New Object() {"KTP Asli (Dititipkan di Toko)", "SIM A Asli (Dititipkan di Toko)", "Deposit Tunai", "Sudah Diverifikasi Tatap Muka"})
+        Me.cboJaminan.Location = New System.Drawing.Point(24, 182)
+        Me.cboJaminan.Name = "cboJaminan"
+        Me.cboJaminan.Size = New System.Drawing.Size(400, 32)
+        Me.cboJaminan.TabIndex = 6
         '
         'lblKendaraan
         '
         Me.lblKendaraan.AutoSize = True
         Me.lblKendaraan.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Bold)
         Me.lblKendaraan.ForeColor = System.Drawing.Color.FromArgb(CType(CType(33, Byte), Integer), CType(CType(24, Byte), Integer), CType(CType(18, Byte), Integer))
-        Me.lblKendaraan.Location = New System.Drawing.Point(24, 140)
+        Me.lblKendaraan.Location = New System.Drawing.Point(24, 222)
         Me.lblKendaraan.Name = "lblKendaraan"
         Me.lblKendaraan.Size = New System.Drawing.Size(144, 17)
-        Me.lblKendaraan.TabIndex = 4
+        Me.lblKendaraan.TabIndex = 7
         Me.lblKendaraan.Text = "Pilih Unit Kendaraan *"
         '
         'cboKendaraan
@@ -173,50 +223,50 @@ Partial Class FrmRentalDialog
         Me.cboKendaraan.Font = New System.Drawing.Font("Segoe UI", 9.5!)
         Me.cboKendaraan.ForeColor = System.Drawing.Color.FromArgb(CType(CType(33, Byte), Integer), CType(CType(24, Byte), Integer), CType(CType(18, Byte), Integer))
         Me.cboKendaraan.FormattingEnabled = True
-        Me.cboKendaraan.Location = New System.Drawing.Point(24, 162)
+        Me.cboKendaraan.Location = New System.Drawing.Point(24, 242)
         Me.cboKendaraan.Name = "cboKendaraan"
         Me.cboKendaraan.Size = New System.Drawing.Size(400, 32)
-        Me.cboKendaraan.TabIndex = 5
+        Me.cboKendaraan.TabIndex = 8
         '
         'lblTanggalMulai
         '
         Me.lblTanggalMulai.AutoSize = True
         Me.lblTanggalMulai.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Bold)
         Me.lblTanggalMulai.ForeColor = System.Drawing.Color.FromArgb(CType(CType(33, Byte), Integer), CType(CType(24, Byte), Integer), CType(CType(18, Byte), Integer))
-        Me.lblTanggalMulai.Location = New System.Drawing.Point(24, 204)
+        Me.lblTanggalMulai.Location = New System.Drawing.Point(24, 282)
         Me.lblTanggalMulai.Name = "lblTanggalMulai"
         Me.lblTanggalMulai.Size = New System.Drawing.Size(136, 17)
-        Me.lblTanggalMulai.TabIndex = 6
+        Me.lblTanggalMulai.TabIndex = 9
         Me.lblTanggalMulai.Text = "Tanggal Mulai Sewa *"
         '
         'dtpTanggalMulai
         '
         Me.dtpTanggalMulai.Font = New System.Drawing.Font("Segoe UI", 9.5!)
         Me.dtpTanggalMulai.Format = System.Windows.Forms.DateTimePickerFormat.[Short]
-        Me.dtpTanggalMulai.Location = New System.Drawing.Point(24, 224)
+        Me.dtpTanggalMulai.Location = New System.Drawing.Point(24, 302)
         Me.dtpTanggalMulai.Name = "dtpTanggalMulai"
         Me.dtpTanggalMulai.Size = New System.Drawing.Size(190, 24)
-        Me.dtpTanggalMulai.TabIndex = 7
+        Me.dtpTanggalMulai.TabIndex = 10
         '
         'lblTanggalSelesai
         '
         Me.lblTanggalSelesai.AutoSize = True
         Me.lblTanggalSelesai.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Bold)
         Me.lblTanggalSelesai.ForeColor = System.Drawing.Color.FromArgb(CType(CType(33, Byte), Integer), CType(CType(24, Byte), Integer), CType(CType(18, Byte), Integer))
-        Me.lblTanggalSelesai.Location = New System.Drawing.Point(234, 204)
+        Me.lblTanggalSelesai.Location = New System.Drawing.Point(234, 282)
         Me.lblTanggalSelesai.Name = "lblTanggalSelesai"
         Me.lblTanggalSelesai.Size = New System.Drawing.Size(166, 17)
-        Me.lblTanggalSelesai.TabIndex = 8
+        Me.lblTanggalSelesai.TabIndex = 11
         Me.lblTanggalSelesai.Text = "Tanggal Rencana Kembali *"
         '
         'dtpTanggalSelesai
         '
         Me.dtpTanggalSelesai.Font = New System.Drawing.Font("Segoe UI", 9.5!)
         Me.dtpTanggalSelesai.Format = System.Windows.Forms.DateTimePickerFormat.[Short]
-        Me.dtpTanggalSelesai.Location = New System.Drawing.Point(234, 224)
+        Me.dtpTanggalSelesai.Location = New System.Drawing.Point(234, 302)
         Me.dtpTanggalSelesai.Name = "dtpTanggalSelesai"
         Me.dtpTanggalSelesai.Size = New System.Drawing.Size(190, 24)
-        Me.dtpTanggalSelesai.TabIndex = 9
+        Me.dtpTanggalSelesai.TabIndex = 12
         '
         'chkPakaiSopir
         '
@@ -224,10 +274,10 @@ Partial Class FrmRentalDialog
         Me.chkPakaiSopir.Cursor = System.Windows.Forms.Cursors.Hand
         Me.chkPakaiSopir.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Bold)
         Me.chkPakaiSopir.ForeColor = System.Drawing.Color.FromArgb(CType(CType(33, Byte), Integer), CType(CType(24, Byte), Integer), CType(CType(18, Byte), Integer))
-        Me.chkPakaiSopir.Location = New System.Drawing.Point(24, 260)
+        Me.chkPakaiSopir.Location = New System.Drawing.Point(24, 336)
         Me.chkPakaiSopir.Name = "chkPakaiSopir"
         Me.chkPakaiSopir.Size = New System.Drawing.Size(218, 21)
-        Me.chkPakaiSopir.TabIndex = 10
+        Me.chkPakaiSopir.TabIndex = 13
         Me.chkPakaiSopir.Text = "Gunakan Jasa Sopir (+ Tarif/Hari)"
         Me.chkPakaiSopir.UseVisualStyleBackColor = True
         '
@@ -242,20 +292,20 @@ Partial Class FrmRentalDialog
         Me.cboSopir.Font = New System.Drawing.Font("Segoe UI", 9.5!)
         Me.cboSopir.ForeColor = System.Drawing.Color.FromArgb(CType(CType(33, Byte), Integer), CType(CType(24, Byte), Integer), CType(CType(18, Byte), Integer))
         Me.cboSopir.FormattingEnabled = True
-        Me.cboSopir.Location = New System.Drawing.Point(24, 286)
+        Me.cboSopir.Location = New System.Drawing.Point(24, 360)
         Me.cboSopir.Name = "cboSopir"
         Me.cboSopir.Size = New System.Drawing.Size(400, 32)
-        Me.cboSopir.TabIndex = 11
+        Me.cboSopir.TabIndex = 14
         '
         'lblKodePromo
         '
         Me.lblKodePromo.AutoSize = True
         Me.lblKodePromo.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Bold)
         Me.lblKodePromo.ForeColor = System.Drawing.Color.FromArgb(CType(CType(33, Byte), Integer), CType(CType(24, Byte), Integer), CType(CType(18, Byte), Integer))
-        Me.lblKodePromo.Location = New System.Drawing.Point(24, 328)
+        Me.lblKodePromo.Location = New System.Drawing.Point(24, 400)
         Me.lblKodePromo.Name = "lblKodePromo"
         Me.lblKodePromo.Size = New System.Drawing.Size(141, 17)
-        Me.lblKodePromo.TabIndex = 12
+        Me.lblKodePromo.TabIndex = 15
         Me.lblKodePromo.Text = "Kode Promo (Opsional)"
         '
         'txtKodePromo
@@ -267,12 +317,12 @@ Partial Class FrmRentalDialog
         Me.txtKodePromo.FocusBorderColor = System.Drawing.Color.FromArgb(CType(CType(201, Byte), Integer), CType(CType(75, Byte), Integer), CType(CType(39, Byte), Integer))
         Me.txtKodePromo.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Bold)
         Me.txtKodePromo.ForeColor = System.Drawing.Color.FromArgb(CType(CType(33, Byte), Integer), CType(CType(24, Byte), Integer), CType(CType(18, Byte), Integer))
-        Me.txtKodePromo.Location = New System.Drawing.Point(24, 348)
+        Me.txtKodePromo.Location = New System.Drawing.Point(24, 420)
         Me.txtKodePromo.MaxLength = 40
         Me.txtKodePromo.Name = "txtKodePromo"
         Me.txtKodePromo.PlaceholderText = "Contoh: HEMAT10 / POTONG50"
         Me.txtKodePromo.Size = New System.Drawing.Size(296, 32)
-        Me.txtKodePromo.TabIndex = 13
+        Me.txtKodePromo.TabIndex = 16
         '
         'btnTerapkanPromo
         '
@@ -291,11 +341,11 @@ Partial Class FrmRentalDialog
         Me.btnTerapkanPromo.IconFont = FontAwesome.Sharp.IconFont.Auto
         Me.btnTerapkanPromo.IconSize = 14
         Me.btnTerapkanPromo.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft
-        Me.btnTerapkanPromo.Location = New System.Drawing.Point(328, 348)
+        Me.btnTerapkanPromo.Location = New System.Drawing.Point(328, 420)
         Me.btnTerapkanPromo.Name = "btnTerapkanPromo"
         Me.btnTerapkanPromo.Padding = New System.Windows.Forms.Padding(12, 0, 0, 0)
         Me.btnTerapkanPromo.Size = New System.Drawing.Size(96, 32)
-        Me.btnTerapkanPromo.TabIndex = 14
+        Me.btnTerapkanPromo.TabIndex = 17
         Me.btnTerapkanPromo.Text = "  Pakai"
         Me.btnTerapkanPromo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
         Me.btnTerapkanPromo.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText
@@ -306,10 +356,10 @@ Partial Class FrmRentalDialog
         Me.lblStatusPromo.AutoEllipsis = True
         Me.lblStatusPromo.Font = New System.Drawing.Font("Segoe UI", 8.0!)
         Me.lblStatusPromo.ForeColor = System.Drawing.Color.FromArgb(CType(CType(110, Byte), Integer), CType(CType(98, Byte), Integer), CType(CType(89, Byte), Integer))
-        Me.lblStatusPromo.Location = New System.Drawing.Point(24, 384)
+        Me.lblStatusPromo.Location = New System.Drawing.Point(24, 454)
         Me.lblStatusPromo.Name = "lblStatusPromo"
         Me.lblStatusPromo.Size = New System.Drawing.Size(400, 16)
-        Me.lblStatusPromo.TabIndex = 15
+        Me.lblStatusPromo.TabIndex = 18
         Me.lblStatusPromo.Text = "Kosongkan jika tidak menggunakan kode promo"
         '
         'lblCatatan
@@ -317,10 +367,10 @@ Partial Class FrmRentalDialog
         Me.lblCatatan.AutoSize = True
         Me.lblCatatan.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Bold)
         Me.lblCatatan.ForeColor = System.Drawing.Color.FromArgb(CType(CType(33, Byte), Integer), CType(CType(24, Byte), Integer), CType(CType(18, Byte), Integer))
-        Me.lblCatatan.Location = New System.Drawing.Point(24, 408)
+        Me.lblCatatan.Location = New System.Drawing.Point(24, 476)
         Me.lblCatatan.Name = "lblCatatan"
         Me.lblCatatan.Size = New System.Drawing.Size(92, 17)
-        Me.lblCatatan.TabIndex = 16
+        Me.lblCatatan.TabIndex = 19
         Me.lblCatatan.Text = "Catatan Sewa"
         '
         'txtCatatan
@@ -331,19 +381,19 @@ Partial Class FrmRentalDialog
         Me.txtCatatan.FocusBorderColor = System.Drawing.Color.FromArgb(CType(CType(201, Byte), Integer), CType(CType(75, Byte), Integer), CType(CType(39, Byte), Integer))
         Me.txtCatatan.Font = New System.Drawing.Font("Segoe UI", 9.5!)
         Me.txtCatatan.ForeColor = System.Drawing.Color.FromArgb(CType(CType(33, Byte), Integer), CType(CType(24, Byte), Integer), CType(CType(18, Byte), Integer))
-        Me.txtCatatan.Location = New System.Drawing.Point(24, 428)
+        Me.txtCatatan.Location = New System.Drawing.Point(24, 496)
         Me.txtCatatan.Multiline = True
         Me.txtCatatan.Name = "txtCatatan"
         Me.txtCatatan.Size = New System.Drawing.Size(400, 50)
-        Me.txtCatatan.TabIndex = 17
+        Me.txtCatatan.TabIndex = 20
         '
         'pnlPemisahKolom
         '
         Me.pnlPemisahKolom.BackColor = System.Drawing.Color.FromArgb(CType(CType(216, Byte), Integer), CType(CType(222, Byte), Integer), CType(CType(230, Byte), Integer))
-        Me.pnlPemisahKolom.Location = New System.Drawing.Point(438, 76)
+        Me.pnlPemisahKolom.Location = New System.Drawing.Point(438, 70)
         Me.pnlPemisahKolom.Name = "pnlPemisahKolom"
-        Me.pnlPemisahKolom.Size = New System.Drawing.Size(1, 402)
-        Me.pnlPemisahKolom.TabIndex = 24
+        Me.pnlPemisahKolom.Size = New System.Drawing.Size(1, 476)
+        Me.pnlPemisahKolom.TabIndex = 27
         '
         'pnlRingkasanBiaya
         '
@@ -367,10 +417,10 @@ Partial Class FrmRentalDialog
         Me.pnlRingkasanBiaya.Controls.Add(Me.lblCaptionSisa)
         Me.pnlRingkasanBiaya.Controls.Add(Me.lblSisaTagihan)
         Me.pnlRingkasanBiaya.CornerRadius = 12
-        Me.pnlRingkasanBiaya.Location = New System.Drawing.Point(454, 74)
+        Me.pnlRingkasanBiaya.Location = New System.Drawing.Point(454, 70)
         Me.pnlRingkasanBiaya.Name = "pnlRingkasanBiaya"
         Me.pnlRingkasanBiaya.Size = New System.Drawing.Size(302, 232)
-        Me.pnlRingkasanBiaya.TabIndex = 18
+        Me.pnlRingkasanBiaya.TabIndex = 21
         '
         'lblJudulRingkasan
         '
@@ -531,7 +581,7 @@ Partial Class FrmRentalDialog
         Me.lblJumlahDp.Location = New System.Drawing.Point(454, 320)
         Me.lblJumlahDp.Name = "lblJumlahDp"
         Me.lblJumlahDp.Size = New System.Drawing.Size(173, 17)
-        Me.lblJumlahDp.TabIndex = 19
+        Me.lblJumlahDp.TabIndex = 22
         Me.lblJumlahDp.Text = "Pembayaran Awal / DP (Rp)"
         '
         'txtJumlahDp
@@ -544,9 +594,49 @@ Partial Class FrmRentalDialog
         Me.txtJumlahDp.ForeColor = System.Drawing.Color.FromArgb(CType(CType(33, Byte), Integer), CType(CType(24, Byte), Integer), CType(CType(18, Byte), Integer))
         Me.txtJumlahDp.Location = New System.Drawing.Point(454, 342)
         Me.txtJumlahDp.Name = "txtJumlahDp"
-        Me.txtJumlahDp.Size = New System.Drawing.Size(302, 32)
-        Me.txtJumlahDp.TabIndex = 20
+        Me.txtJumlahDp.Size = New System.Drawing.Size(158, 32)
+        Me.txtJumlahDp.TabIndex = 23
         Me.txtJumlahDp.Text = "0"
+        '
+        'btnDpSetengah
+        '
+        Me.btnDpSetengah.AutoSize = False
+        Me.btnDpSetengah.BackColor = System.Drawing.Color.White
+        Me.btnDpSetengah.BorderColor = System.Drawing.Color.FromArgb(CType(CType(216, Byte), Integer), CType(CType(222, Byte), Integer), CType(CType(230, Byte), Integer))
+        Me.btnDpSetengah.BorderThickness = 1
+        Me.btnDpSetengah.CornerRadius = 8
+        Me.btnDpSetengah.Cursor = System.Windows.Forms.Cursors.Hand
+        Me.btnDpSetengah.FlatAppearance.BorderSize = 0
+        Me.btnDpSetengah.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.btnDpSetengah.Font = New System.Drawing.Font("Segoe UI", 8.5!, System.Drawing.FontStyle.Bold)
+        Me.btnDpSetengah.ForeColor = System.Drawing.Color.FromArgb(CType(CType(33, Byte), Integer), CType(CType(24, Byte), Integer), CType(CType(18, Byte), Integer))
+        Me.btnDpSetengah.Location = New System.Drawing.Point(618, 342)
+        Me.btnDpSetengah.Name = "btnDpSetengah"
+        Me.btnDpSetengah.Size = New System.Drawing.Size(68, 32)
+        Me.btnDpSetengah.TabIndex = 24
+        Me.btnDpSetengah.Text = "DP 50%"
+        Me.btnDpSetengah.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
+        Me.btnDpSetengah.UseVisualStyleBackColor = False
+        '
+        'btnDpLunas
+        '
+        Me.btnDpLunas.AutoSize = False
+        Me.btnDpLunas.BackColor = System.Drawing.Color.FromArgb(CType(CType(236, Byte), Integer), CType(CType(245, Byte), Integer), CType(CType(239, Byte), Integer))
+        Me.btnDpLunas.BorderColor = System.Drawing.Color.FromArgb(CType(CType(198, Byte), Integer), CType(CType(223, Byte), Integer), CType(CType(206, Byte), Integer))
+        Me.btnDpLunas.BorderThickness = 1
+        Me.btnDpLunas.CornerRadius = 8
+        Me.btnDpLunas.Cursor = System.Windows.Forms.Cursors.Hand
+        Me.btnDpLunas.FlatAppearance.BorderSize = 0
+        Me.btnDpLunas.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.btnDpLunas.Font = New System.Drawing.Font("Segoe UI", 8.5!, System.Drawing.FontStyle.Bold)
+        Me.btnDpLunas.ForeColor = System.Drawing.Color.FromArgb(CType(CType(22, Byte), Integer), CType(CType(101, Byte), Integer), CType(CType(52, Byte), Integer))
+        Me.btnDpLunas.Location = New System.Drawing.Point(692, 342)
+        Me.btnDpLunas.Name = "btnDpLunas"
+        Me.btnDpLunas.Size = New System.Drawing.Size(64, 32)
+        Me.btnDpLunas.TabIndex = 25
+        Me.btnDpLunas.Text = "Lunas"
+        Me.btnDpLunas.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
+        Me.btnDpLunas.UseVisualStyleBackColor = False
         '
         'lblMetodeBayar
         '
@@ -556,7 +646,7 @@ Partial Class FrmRentalDialog
         Me.lblMetodeBayar.Location = New System.Drawing.Point(454, 386)
         Me.lblMetodeBayar.Name = "lblMetodeBayar"
         Me.lblMetodeBayar.Size = New System.Drawing.Size(141, 17)
-        Me.lblMetodeBayar.TabIndex = 21
+        Me.lblMetodeBayar.TabIndex = 26
         Me.lblMetodeBayar.Text = "Metode Pembayaran *"
         '
         'cboMetodeBayar
@@ -573,7 +663,17 @@ Partial Class FrmRentalDialog
         Me.cboMetodeBayar.Location = New System.Drawing.Point(454, 408)
         Me.cboMetodeBayar.Name = "cboMetodeBayar"
         Me.cboMetodeBayar.Size = New System.Drawing.Size(302, 32)
-        Me.cboMetodeBayar.TabIndex = 22
+        Me.cboMetodeBayar.TabIndex = 27
+        '
+        'lblInfoStatusBayar
+        '
+        Me.lblInfoStatusBayar.Font = New System.Drawing.Font("Segoe UI", 8.25!, System.Drawing.FontStyle.Regular)
+        Me.lblInfoStatusBayar.ForeColor = System.Drawing.Color.FromArgb(CType(CType(110, Byte), Integer), CType(CType(98, Byte), Integer), CType(CType(89, Byte), Integer))
+        Me.lblInfoStatusBayar.Location = New System.Drawing.Point(454, 448)
+        Me.lblInfoStatusBayar.Name = "lblInfoStatusBayar"
+        Me.lblInfoStatusBayar.Size = New System.Drawing.Size(302, 36)
+        Me.lblInfoStatusBayar.TabIndex = 28
+        Me.lblInfoStatusBayar.Text = "Tanpa DP: seluruh biaya menjadi Sisa Tagihan."
         '
         'btnSimpan
         '
@@ -591,11 +691,11 @@ Partial Class FrmRentalDialog
         Me.btnSimpan.IconFont = FontAwesome.Sharp.IconFont.Auto
         Me.btnSimpan.IconSize = 18
         Me.btnSimpan.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft
-        Me.btnSimpan.Location = New System.Drawing.Point(506, 492)
+        Me.btnSimpan.Location = New System.Drawing.Point(506, 506)
         Me.btnSimpan.Name = "btnSimpan"
         Me.btnSimpan.Padding = New System.Windows.Forms.Padding(18, 0, 0, 0)
         Me.btnSimpan.Size = New System.Drawing.Size(136, 40)
-        Me.btnSimpan.TabIndex = 23
+        Me.btnSimpan.TabIndex = 26
         Me.btnSimpan.Text = "  Simpan"
         Me.btnSimpan.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
         Me.btnSimpan.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText
@@ -617,11 +717,11 @@ Partial Class FrmRentalDialog
         Me.btnBatal.IconFont = FontAwesome.Sharp.IconFont.Auto
         Me.btnBatal.IconSize = 18
         Me.btnBatal.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft
-        Me.btnBatal.Location = New System.Drawing.Point(650, 492)
+        Me.btnBatal.Location = New System.Drawing.Point(650, 506)
         Me.btnBatal.Name = "btnBatal"
         Me.btnBatal.Padding = New System.Windows.Forms.Padding(16, 0, 0, 0)
         Me.btnBatal.Size = New System.Drawing.Size(106, 40)
-        Me.btnBatal.TabIndex = 24
+        Me.btnBatal.TabIndex = 27
         Me.btnBatal.Text = "  Batal"
         Me.btnBatal.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
         Me.btnBatal.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText
@@ -636,11 +736,14 @@ Partial Class FrmRentalDialog
         Me.AutoScaleDimensions = New System.Drawing.SizeF(7.0!, 15.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
         Me.BackColor = System.Drawing.Color.White
-        Me.ClientSize = New System.Drawing.Size(780, 548)
+        Me.ClientSize = New System.Drawing.Size(780, 564)
         Me.Controls.Add(Me.btnBatal)
         Me.Controls.Add(Me.btnSimpan)
+        Me.Controls.Add(Me.lblInfoStatusBayar)
         Me.Controls.Add(Me.cboMetodeBayar)
         Me.Controls.Add(Me.lblMetodeBayar)
+        Me.Controls.Add(Me.btnDpLunas)
+        Me.Controls.Add(Me.btnDpSetengah)
         Me.Controls.Add(Me.txtJumlahDp)
         Me.Controls.Add(Me.lblJumlahDp)
         Me.Controls.Add(Me.pnlRingkasanBiaya)
@@ -659,8 +762,11 @@ Partial Class FrmRentalDialog
         Me.Controls.Add(Me.lblTanggalMulai)
         Me.Controls.Add(Me.cboKendaraan)
         Me.Controls.Add(Me.lblKendaraan)
+        Me.Controls.Add(Me.cboJaminan)
+        Me.Controls.Add(Me.lblJaminan)
         Me.Controls.Add(Me.btnTambahPelangganCepat)
         Me.Controls.Add(Me.cboPelanggan)
+        Me.Controls.Add(Me.txtCariPelangganSewa)
         Me.Controls.Add(Me.lblPelanggan)
         Me.Controls.Add(Me.pnlHeader)
         Me.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog
@@ -684,8 +790,11 @@ Partial Class FrmRentalDialog
     Friend WithEvents lblKodeSewa As System.Windows.Forms.Label
     Friend WithEvents lblJudulDialog As System.Windows.Forms.Label
     Friend WithEvents lblPelanggan As System.Windows.Forms.Label
+    Friend WithEvents txtCariPelangganSewa As Global.RentFlow.ModernTextBox
     Friend WithEvents cboPelanggan As Global.RentFlow.ModernComboBox
     Friend WithEvents btnTambahPelangganCepat As Global.RentFlow.RoundedButton
+    Friend WithEvents lblJaminan As System.Windows.Forms.Label
+    Friend WithEvents cboJaminan As Global.RentFlow.ModernComboBox
     Friend WithEvents lblKendaraan As System.Windows.Forms.Label
     Friend WithEvents cboKendaraan As Global.RentFlow.ModernComboBox
     Friend WithEvents lblTanggalMulai As System.Windows.Forms.Label
@@ -718,8 +827,11 @@ Partial Class FrmRentalDialog
     Friend WithEvents lblSisaTagihan As System.Windows.Forms.Label
     Friend WithEvents lblJumlahDp As System.Windows.Forms.Label
     Friend WithEvents txtJumlahDp As Global.RentFlow.ModernTextBox
+    Friend WithEvents btnDpSetengah As Global.RentFlow.RoundedButton
+    Friend WithEvents btnDpLunas As Global.RentFlow.RoundedButton
     Friend WithEvents lblMetodeBayar As System.Windows.Forms.Label
     Friend WithEvents cboMetodeBayar As Global.RentFlow.ModernComboBox
+    Friend WithEvents lblInfoStatusBayar As System.Windows.Forms.Label
     Friend WithEvents btnSimpan As Global.RentFlow.RoundedButton
     Friend WithEvents btnBatal As Global.RentFlow.RoundedButton
     Friend WithEvents errRental As System.Windows.Forms.ErrorProvider

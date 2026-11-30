@@ -2,53 +2,33 @@ Option Strict On
 Option Explicit On
 
 Imports System.Data
+Imports System.Diagnostics
 Imports System.Drawing
+Imports System.Text
 
 Public Class UcCustomers
-    Private memilikiFotoIdentitas As Boolean = False
-    Private identitasSudahDiredaksi As Boolean = False
-    Private customerIdTerpilih As Integer = 0
-    Private namaCustomerTerpilih As String = String.Empty
-    Private nikCustomerTerpilih As String = String.Empty
-    Private tipRiwayatPelanggan As New ToolTip()
+    Private sedangMemuatFilter As Boolean = False
 
     Private Sub UcCustomers_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         ModTheme.StyleDataGridView(dgvPelanggan)
         dgvPelanggan.ShowCellToolTips = True
-
-        picPreviewIdentitas.BorderStyle = BorderStyle.None
-        tipRiwayatPelanggan.SetToolTip(pnlInfoTotalSewa, "Klik untuk melihat riwayat sewa pelanggan")
-        tipRiwayatPelanggan.SetToolTip(lblCaptionTotalSewa, "Klik untuk melihat riwayat sewa pelanggan")
-        tipRiwayatPelanggan.SetToolTip(lblNilaiTotalSewa, "Klik untuk melihat riwayat sewa pelanggan")
+        dgvPelanggan.Tag = "Belum ada data pelanggan yang sesuai filter."
 
         btnTambahPelanggan.FlatAppearance.MouseOverBackColor = ModTheme.ColorAccentHover
         btnEditPelanggan.FlatAppearance.MouseOverBackColor = ModTheme.ColorBackground
-        btnHapusPelanggan.FlatAppearance.MouseOverBackColor = ModTheme.ColorDangerSoft
         btnRefreshPelanggan.FlatAppearance.MouseOverBackColor = ModTheme.ColorBackground
-        btnDetailIdentitas.FlatAppearance.MouseOverBackColor = ModTheme.ColorAccentHover
-        ModTheme.PusatkanIsiTombol(btnDetailIdentitas)
+        btnLihatRiwayat.FlatAppearance.MouseOverBackColor = ModTheme.ColorBackground
 
         AturHakAksesRole()
         ModTheme.PasangToolbarResponsif(pnlToolbar, flpFilterKiri, flpTombolAksi)
+
+        sedangMemuatFilter = True
+        If cboFilterPelanggan.Items.Count > 0 Then
+            cboFilterPelanggan.SelectedIndex = 0
+        End If
+        sedangMemuatFilter = False
+
         MuatDataPelanggan()
-    End Sub
-
-    Private Sub picPreviewIdentitas_Click(sender As Object, e As EventArgs) Handles picPreviewIdentitas.Click
-        If memilikiFotoIdentitas AndAlso picPreviewIdentitas.Image IsNot Nothing Then
-            ModHelper.TampilkanPratinjauFoto(picPreviewIdentitas.Image, "Pratinjau Foto Identitas (KTP/SIM) - " & lblDetailNamaPelanggan.Text)
-        End If
-    End Sub
-
-    Private Sub btnDetailIdentitas_Click(sender As Object, e As EventArgs) Handles btnDetailIdentitas.Click
-        If memilikiFotoIdentitas AndAlso picPreviewIdentitas.Image IsNot Nothing Then
-            ModHelper.TampilkanPratinjauFoto(picPreviewIdentitas.Image, "Pratinjau Foto Identitas (KTP/SIM) - " & lblDetailNamaPelanggan.Text)
-        ElseIf ModHelper.AmbilBarisTerpilih(dgvPelanggan) IsNot Nothing Then
-            btnEditPelanggan.PerformClick()
-        End If
-    End Sub
-
-    Private Sub btnDetailIdentitas_SizeChanged(sender As Object, e As EventArgs) Handles btnDetailIdentitas.SizeChanged
-        ModTheme.PusatkanIsiTombol(btnDetailIdentitas)
     End Sub
 
     Private Sub dgvPelanggan_CellDoubleClick(sender As Object, e As DataGridViewCellEventArgs) Handles dgvPelanggan.CellDoubleClick
@@ -68,16 +48,40 @@ Public Class UcCustomers
     Public Sub MuatDataPelanggan()
         Try
             Dim kataKunci As String = txtCariPelanggan.Text.Trim()
+            Dim filterTerpilih As String = If(cboFilterPelanggan.SelectedIndex > 0, Convert.ToString(cboFilterPelanggan.SelectedItem), String.Empty)
+
             Dim dt As DataTable = SupabaseApi.CallRpcDataTable("rpc_daftar_pelanggan", New Dictionary(Of String, Object) From {
-                {"p_cari", kataKunci}
+                {"p_cari", kataKunci},
+                {"p_filter", filterTerpilih}
             })
+
+            If Not dt.Columns.Contains("segment") Then
+                dt.Columns.Add("segment", GetType(String))
+            End If
+
+            Dim jumlahLoyal As Integer = 0
+            Dim jumlahAktif As Integer = 0
+            Dim jumlahBaru As Integer = 0
+
+            For Each row As DataRow In dt.Rows
+                Dim totalSewa As Integer = ModHelper.ToSafeInteger(row("total_rentals"))
+                If totalSewa >= 3 Then
+                    row("segment") = "Loyal"
+                    jumlahLoyal += 1
+                ElseIf totalSewa > 0 Then
+                    row("segment") = "Aktif"
+                    jumlahAktif += 1
+                Else
+                    row("segment") = "Baru"
+                    jumlahBaru += 1
+                End If
+            Next
+
+            lblRingkasanPelanggan.Text = $"{dt.Rows.Count} pelanggan  |  Loyal: {jumlahLoyal}  |  Aktif: {jumlahAktif}  |  Baru: {jumlahBaru}"
             dgvPelanggan.DataSource = dt
 
             AturKolomGrid()
-
-            If dgvPelanggan.Rows.Count = 0 Then
-                KosongkanDetailPelanggan()
-            End If
+            PerbaruiTombolAksi()
         Catch ex As Exception
             MessageBox.Show("Gagal memuat data pelanggan:" & Environment.NewLine & ex.Message, "Kesalahan Database", MessageBoxButtons.OK, MessageBoxIcon.Error)
         End Try
@@ -87,157 +91,177 @@ Public Class UcCustomers
         If dgvPelanggan.Columns.Contains("customer_id") Then
             dgvPelanggan.Columns("customer_id").Visible = False
         End If
-        If dgvPelanggan.Columns.Contains("identity_number") Then
-            dgvPelanggan.Columns("identity_number").HeaderText = "NIK / SIM"
-            dgvPelanggan.Columns("identity_number").FillWeight = 130
-            ModTheme.AturRataKiriKolom(dgvPelanggan, "identity_number")
-        End If
         If dgvPelanggan.Columns.Contains("full_name") Then
             dgvPelanggan.Columns("full_name").HeaderText = "Nama Lengkap"
-            dgvPelanggan.Columns("full_name").FillWeight = 130
+            dgvPelanggan.Columns("full_name").MinimumWidth = 140
+            dgvPelanggan.Columns("full_name").FillWeight = 18
             ModTheme.AturRataKiriKolom(dgvPelanggan, "full_name")
         End If
         If dgvPelanggan.Columns.Contains("phone_number") Then
             dgvPelanggan.Columns("phone_number").HeaderText = "No. Telepon"
-            dgvPelanggan.Columns("phone_number").FillWeight = 100
+            dgvPelanggan.Columns("phone_number").MinimumWidth = 112
+            dgvPelanggan.Columns("phone_number").FillWeight = 14
             ModTheme.AturRataKiriKolom(dgvPelanggan, "phone_number")
+        End If
+        If dgvPelanggan.Columns.Contains("email") Then
+            dgvPelanggan.Columns("email").HeaderText = "Email"
+            dgvPelanggan.Columns("email").MinimumWidth = 150
+            dgvPelanggan.Columns("email").FillWeight = 18
+            ModTheme.AturRataKiriKolom(dgvPelanggan, "email")
+        End If
+        If dgvPelanggan.Columns.Contains("address") Then
+            dgvPelanggan.Columns("address").HeaderText = "Alamat"
+            dgvPelanggan.Columns("address").MinimumWidth = 180
+            dgvPelanggan.Columns("address").FillWeight = 23
+            ModTheme.AturRataKiriKolom(dgvPelanggan, "address")
+        End If
+        If dgvPelanggan.Columns.Contains("segment") Then
+            dgvPelanggan.Columns("segment").HeaderText = "Segmen"
+            dgvPelanggan.Columns("segment").MinimumWidth = 88
+            dgvPelanggan.Columns("segment").FillWeight = 10
+            ModTheme.AturRataTengahKolom(dgvPelanggan, "segment")
         End If
         If dgvPelanggan.Columns.Contains("total_rentals") Then
             dgvPelanggan.Columns("total_rentals").HeaderText = "Sewa"
-            dgvPelanggan.Columns("total_rentals").FillWeight = 50
+            dgvPelanggan.Columns("total_rentals").MinimumWidth = 56
+            dgvPelanggan.Columns("total_rentals").FillWeight = 6
             ModTheme.AturRataKananKolom(dgvPelanggan, "total_rentals")
+        End If
+        If dgvPelanggan.Columns.Contains("last_rental_date") Then
+            dgvPelanggan.Columns("last_rental_date").HeaderText = "Terakhir Sewa"
+            dgvPelanggan.Columns("last_rental_date").MinimumWidth = 104
+            dgvPelanggan.Columns("last_rental_date").FillWeight = 11
+            dgvPelanggan.Columns("last_rental_date").DefaultCellStyle.NullValue = "-"
+            dgvPelanggan.Columns("last_rental_date").DefaultCellStyle.Format = "dd/MM/yyyy"
+            ModTheme.AturRataTengahKolom(dgvPelanggan, "last_rental_date")
+        End If
+    End Sub
+
+    Private Sub PerbaruiTombolAksi()
+        Dim baris As DataGridViewRow = ModHelper.AmbilBarisTerpilih(dgvPelanggan)
+        Dim adaBaris As Boolean = (baris IsNot Nothing)
+
+        AturTombolOutlineNetral(btnEditPelanggan, adaBaris)
+        AturTombolOutlineNetral(btnLihatRiwayat, adaBaris)
+        ModTheme.AturTombolOutlineSukses(btnChatPromoWa, adaBaris)
+        If ModSession.IsAdmin() Then
+            ModTheme.AturTombolSoftDanger(btnHapusPelanggan, adaBaris)
+        End If
+
+        mnuCtxEditPelanggan.Enabled = adaBaris
+        mnuCtxRiwayatSewa.Enabled = adaBaris
+        mnuCtxChatPromoWa.Enabled = adaBaris
+    End Sub
+
+    Private Sub AturTombolOutlineNetral(btn As RoundedButton, aktif As Boolean)
+        btn.Enabled = aktif
+        If aktif Then
+            btn.BackColor = ModTheme.ColorCard
+            btn.BorderColor = ModTheme.ColorInputBorder
+            btn.ForeColor = ModTheme.ColorTextPrimary
+            btn.IconColor = ModTheme.ColorTextPrimary
+            btn.FlatAppearance.MouseOverBackColor = ModTheme.ColorBackground
+        Else
+            btn.BackColor = ModTheme.ColorBackground
+            btn.BorderColor = ModTheme.ColorBorder
+            btn.ForeColor = ModTheme.ColorSidebarMuted
+            btn.IconColor = ModTheme.ColorSidebarMuted
+            btn.FlatAppearance.MouseOverBackColor = ModTheme.ColorBackground
         End If
     End Sub
 
     Private Sub dgvPelanggan_SelectionChanged(sender As Object, e As EventArgs) Handles dgvPelanggan.SelectionChanged
+        PerbaruiTombolAksi()
+    End Sub
+
+    Private Sub dgvPelanggan_CellFormatting(sender As Object, e As DataGridViewCellFormattingEventArgs) Handles dgvPelanggan.CellFormatting
+        If e.RowIndex < 0 OrElse e.ColumnIndex < 0 Then Return
+        Dim namaKolom As String = dgvPelanggan.Columns(e.ColumnIndex).Name
+
+        If namaKolom = "last_rental_date" Then
+            If e.Value Is Nothing OrElse IsDBNull(e.Value) Then
+                e.Value = "-"
+                e.FormattingApplied = True
+            ElseIf TypeOf e.Value Is DateTime Then
+                e.Value = DirectCast(e.Value, DateTime).ToString("dd/MM/yyyy")
+                e.FormattingApplied = True
+            End If
+        ElseIf namaKolom = "email" OrElse namaKolom = "address" Then
+            Dim teks As String = If(e.Value Is Nothing OrElse IsDBNull(e.Value), String.Empty, Convert.ToString(e.Value).Trim())
+            If String.IsNullOrEmpty(teks) Then
+                e.Value = "-"
+                e.FormattingApplied = True
+            End If
+        End If
+    End Sub
+
+    Private Sub dgvPelanggan_CellPainting(sender As Object, e As DataGridViewCellPaintingEventArgs) Handles dgvPelanggan.CellPainting
+        If e.RowIndex < 0 OrElse e.ColumnIndex < 0 Then Return
+        If dgvPelanggan.Columns(e.ColumnIndex).Name = "segment" Then
+            ModTheme.GambarPilStatusGrid(dgvPelanggan, e)
+        End If
+    End Sub
+
+    Private Sub dgvPelanggan_MouseDown(sender As Object, e As MouseEventArgs) Handles dgvPelanggan.MouseDown
+        If e.Button <> MouseButtons.Right Then Return
+        Dim hit As DataGridView.HitTestInfo = dgvPelanggan.HitTest(e.X, e.Y)
+        If hit.RowIndex >= 0 Then
+            dgvPelanggan.ClearSelection()
+            dgvPelanggan.Rows(hit.RowIndex).Selected = True
+            If dgvPelanggan.Columns.Contains("full_name") Then
+                dgvPelanggan.CurrentCell = dgvPelanggan.Rows(hit.RowIndex).Cells("full_name")
+            End If
+            PerbaruiTombolAksi()
+            cmsKlikKananPelanggan.Show(dgvPelanggan, e.Location)
+        End If
+    End Sub
+
+    Private Sub btnLihatRiwayat_Click(sender As Object, e As EventArgs) Handles btnLihatRiwayat.Click, mnuCtxRiwayatSewa.Click
         Dim baris As DataGridViewRow = ModHelper.AmbilBarisTerpilih(dgvPelanggan)
         If baris Is Nothing OrElse Not dgvPelanggan.Columns.Contains("customer_id") Then
-            KosongkanDetailPelanggan()
+            MessageBox.Show("Pilih pelanggan terlebih dahulu.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
             Return
         End If
 
-        Dim idTerpilih As Integer = ModHelper.ToSafeInteger(baris.Cells("customer_id").Value)
-        If idTerpilih <= 0 Then
-            KosongkanDetailPelanggan()
+        Dim idPel As Integer = ModHelper.ToSafeInteger(baris.Cells("customer_id").Value)
+        Dim namaPel As String = If(dgvPelanggan.Columns.Contains("full_name"), Convert.ToString(baris.Cells("full_name").Value).Trim(), String.Empty)
+        Dim telpPel As String = If(dgvPelanggan.Columns.Contains("phone_number"), Convert.ToString(baris.Cells("phone_number").Value).Trim(), String.Empty)
+        If idPel > 0 Then
+            TampilkanRiwayatSewaPelanggan(idPel, namaPel, telpPel)
+        End If
+    End Sub
+
+    Private Sub btnChatPromoWa_Click(sender As Object, e As EventArgs) Handles btnChatPromoWa.Click, mnuCtxChatPromoWa.Click
+        Dim baris As DataGridViewRow = ModHelper.AmbilBarisTerpilih(dgvPelanggan)
+        If baris Is Nothing OrElse Not dgvPelanggan.Columns.Contains("customer_id") Then
+            MessageBox.Show("Pilih pelanggan terlebih dahulu.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
             Return
         End If
+
+        Dim namaPel As String = If(dgvPelanggan.Columns.Contains("full_name"), Convert.ToString(baris.Cells("full_name").Value).Trim(), String.Empty)
+        Dim telpPel As String = If(dgvPelanggan.Columns.Contains("phone_number"), Convert.ToString(baris.Cells("phone_number").Value).Trim(), String.Empty)
+
+        Dim nomorWa As String = ModHelper.NormalisasiNomorWhatsApp(telpPel)
+        If String.IsNullOrEmpty(nomorWa) Then
+            MessageBox.Show($"Nomor WhatsApp / telepon pelanggan {namaPel} belum terdaftar atau tidak valid.", "Nomor Telepon Tidak Valid", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            Return
+        End If
+
+        Dim sbPesan As New StringBuilder()
+        sbPesan.AppendLine($"Halo *{namaPel}*,")
+        sbPesan.AppendLine("Terima kasih telah mempercayakan perjalanan Anda bersama *RentFlow*.")
+        sbPesan.AppendLine("Kami memiliki penawaran promo spesial sewa armada kendaraan untuk perjalanan Anda berikutnya (gunakan kode promo *HEMAT10* atau *POTONG50* saat reservasi).")
+        sbPesan.Append("Silakan hubungi kami jika ingin melakukan pemesanan unit. Terima kasih!")
 
         Try
-            Dim totalSewa As Integer = 0
-            If dgvPelanggan.Columns.Contains("total_rentals") Then
-                totalSewa = ModHelper.ToSafeInteger(baris.Cells("total_rentals").Value)
-            End If
-
-            Dim dtDetail As DataTable = SupabaseApi.CallRpcDataTable("rpc_detail_pelanggan", New Dictionary(Of String, Object) From {
-                {"p_customer_id", idTerpilih}
+            Dim urlWa As String = $"https://wa.me/{nomorWa}?text={Uri.EscapeDataString(sbPesan.ToString())}"
+            Process.Start(New ProcessStartInfo With {
+                .FileName = urlWa,
+                .UseShellExecute = True
             })
-
-            If dtDetail.Rows.Count = 0 Then
-                KosongkanDetailPelanggan()
-                Return
-            End If
-
-            Dim row As DataRow = dtDetail.Rows(0)
-            Dim nama As String = Convert.ToString(row("full_name"))
-            Dim nik As String = Convert.ToString(row("identity_number"))
-            Dim telepon As String = Convert.ToString(row("phone_number"))
-            Dim email As String = Convert.ToString(row("email"))
-            Dim alamat As String = Convert.ToString(row("address"))
-            Dim base64Teks As String = Convert.ToString(row("id_card_base64"))
-            identitasSudahDiredaksi = dtDetail.Columns.Contains("is_privacy_redacted") AndAlso
-                                      Not IsDBNull(row("is_privacy_redacted")) AndAlso
-                                      Convert.ToBoolean(row("is_privacy_redacted"))
-
-            customerIdTerpilih = idTerpilih
-            namaCustomerTerpilih = nama
-            nikCustomerTerpilih = nik
-
-            lblDetailNamaPelanggan.Text = nama
-            lblDetailNikSim.Text = If(identitasSudahDiredaksi, $"NIK/SIM: {nik} [Privasi]", $"NIK/SIM: {nik}")
-            lblNilaiTelepon.Text = If(String.IsNullOrWhiteSpace(telepon), "-", telepon)
-            lblNilaiTotalSewa.Text = $"{totalSewa}x Sewa"
-            lblDetailEmail.Text = If(String.IsNullOrWhiteSpace(email), "Email: -", email)
-            lblDetailAlamat.Text = "Alamat: " & If(String.IsNullOrWhiteSpace(alamat), "-", alamat)
-
-            If picPreviewIdentitas.Image IsNot Nothing Then
-                picPreviewIdentitas.Image.Dispose()
-            End If
-
-            Dim imgIdentitas As Image = ModHelper.Base64ToImage(base64Teks)
-            If imgIdentitas IsNot Nothing Then
-                pnlBingkaiIdentitas.BackColor = Color.White
-                picPreviewIdentitas.BackColor = Color.White
-                picPreviewIdentitas.Image = imgIdentitas
-                memilikiFotoIdentitas = True
-                picPreviewIdentitas.Cursor = Cursors.Hand
-                AturTombolDetailIdentitas(True)
-            Else
-                pnlBingkaiIdentitas.BackColor = ModTheme.ColorBackground
-                picPreviewIdentitas.BackColor = ModTheme.ColorBackground
-                Dim teksEmpty As String = If(identitasSudahDiredaksi,
-                                             "Foto KTP/SIM Dihapus (Privasi Selesai Sewa)",
-                                             "Belum Ada Foto KTP/SIM")
-                picPreviewIdentitas.Image = ModHelper.BuatGambarEmptyState(244, 144, teksEmpty)
-                memilikiFotoIdentitas = False
-                picPreviewIdentitas.Cursor = Cursors.Default
-                AturTombolDetailIdentitas(False)
-            End If
-        Catch
-            KosongkanDetailPelanggan()
+        Catch ex As Exception
+            MessageBox.Show("Gagal membuka WhatsApp:" & Environment.NewLine & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
         End Try
-    End Sub
-
-    Private Sub KosongkanDetailPelanggan()
-        customerIdTerpilih = 0
-        namaCustomerTerpilih = String.Empty
-        nikCustomerTerpilih = String.Empty
-        identitasSudahDiredaksi = False
-        If picPreviewIdentitas.Image IsNot Nothing Then
-            picPreviewIdentitas.Image.Dispose()
-        End If
-        pnlBingkaiIdentitas.BackColor = ModTheme.ColorBackground
-        picPreviewIdentitas.BackColor = ModTheme.ColorBackground
-        picPreviewIdentitas.Image = ModHelper.BuatGambarEmptyState(244, 144, "Belum Ada Foto KTP/SIM")
-        memilikiFotoIdentitas = False
-        picPreviewIdentitas.Cursor = Cursors.Default
-        lblDetailNamaPelanggan.Text = "Pilih pelanggan"
-        lblDetailNikSim.Text = "NIK/SIM: -"
-        lblNilaiTelepon.Text = "-"
-        lblNilaiTotalSewa.Text = "-"
-        lblDetailEmail.Text = "Email: -"
-        lblDetailAlamat.Text = "Alamat: -"
-        btnDetailIdentitas.Enabled = False
-        btnDetailIdentitas.BackColor = ModTheme.ColorSidebarActive
-        btnDetailIdentitas.ForeColor = ModTheme.ColorSidebarMuted
-        btnDetailIdentitas.IconColor = ModTheme.ColorSidebarMuted
-        btnDetailIdentitas.IconChar = FontAwesome.Sharp.IconChar.IdCard
-        btnDetailIdentitas.Text = " Pilih Pelanggan"
-        ModTheme.PusatkanIsiTombol(btnDetailIdentitas)
-    End Sub
-
-    Private Sub AturTombolDetailIdentitas(adaFoto As Boolean)
-        btnDetailIdentitas.Enabled = True
-        btnDetailIdentitas.BackColor = ModTheme.ColorAccent
-        btnDetailIdentitas.ForeColor = Color.White
-        btnDetailIdentitas.IconColor = Color.White
-        btnDetailIdentitas.FlatAppearance.MouseOverBackColor = ModTheme.ColorAccentHover
-        If adaFoto Then
-            btnDetailIdentitas.IconChar = FontAwesome.Sharp.IconChar.Expand
-            btnDetailIdentitas.Text = " Perbesar KTP/SIM"
-        ElseIf identitasSudahDiredaksi Then
-            btnDetailIdentitas.IconChar = FontAwesome.Sharp.IconChar.ShieldHalved
-            btnDetailIdentitas.Text = " Input Ulang KTP/SIM"
-        Else
-            btnDetailIdentitas.IconChar = FontAwesome.Sharp.IconChar.Camera
-            btnDetailIdentitas.Text = " Tambah Foto KTP/SIM"
-        End If
-        ModTheme.PusatkanIsiTombol(btnDetailIdentitas)
-    End Sub
-
-    Private Sub pnlInfoTotalSewa_Click(sender As Object, e As EventArgs) Handles pnlInfoTotalSewa.Click, lblCaptionTotalSewa.Click, lblNilaiTotalSewa.Click
-        If customerIdTerpilih > 0 Then
-            TampilkanRiwayatSewaPelanggan(customerIdTerpilih, namaCustomerTerpilih, nikCustomerTerpilih)
-        End If
     End Sub
 
     Private Sub dgvPelanggan_CellClick(sender As Object, e As DataGridViewCellEventArgs) Handles dgvPelanggan.CellClick
@@ -246,21 +270,22 @@ Public Class UcCustomers
             Dim baris As DataGridViewRow = dgvPelanggan.Rows(e.RowIndex)
             Dim idPel As Integer = ModHelper.ToSafeInteger(baris.Cells("customer_id").Value)
             Dim namaPel As String = Convert.ToString(baris.Cells("full_name").Value)
-            Dim nikPel As String = Convert.ToString(baris.Cells("identity_number").Value)
+            Dim telpPel As String = If(dgvPelanggan.Columns.Contains("phone_number"), Convert.ToString(baris.Cells("phone_number").Value), String.Empty)
             If idPel > 0 Then
-                TampilkanRiwayatSewaPelanggan(idPel, namaPel, nikPel)
+                TampilkanRiwayatSewaPelanggan(idPel, namaPel, telpPel)
             End If
         End If
     End Sub
 
-    Private Sub TampilkanRiwayatSewaPelanggan(idPelanggan As Integer, namaPelanggan As String, nikPelanggan As String)
+    Private Sub TampilkanRiwayatSewaPelanggan(idPelanggan As Integer, namaPelanggan As String, teleponPelanggan As String)
         Try
             Dim dt As DataTable = SupabaseApi.CallRpcDataTable("rpc_riwayat_pelanggan", New Dictionary(Of String, Object) From {
                 {"p_customer_id", idPelanggan}
             })
+            Dim infoTelepon As String = If(String.IsNullOrWhiteSpace(teleponPelanggan), "-", teleponPelanggan.Trim())
             ModHelper.TampilkanPopupRiwayatSewa(
                 $"Riwayat Transaksi - {namaPelanggan}",
-                $"NIK/SIM: {nikPelanggan}",
+                $"No. Telepon / WA: {infoTelepon}",
                 "Unit Kendaraan",
                 dt,
                 Me
@@ -271,10 +296,16 @@ Public Class UcCustomers
     End Sub
 
     Private Sub txtCariPelanggan_TextChanged(sender As Object, e As EventArgs) Handles txtCariPelanggan.TextChanged
+        If sedangMemuatFilter Then Return
         MuatDataPelanggan()
     End Sub
 
-    Private Sub btnRefreshPelanggan_Click(sender As Object, e As EventArgs) Handles btnRefreshPelanggan.Click
+    Private Sub cboFilterPelanggan_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cboFilterPelanggan.SelectedIndexChanged
+        If sedangMemuatFilter Then Return
+        MuatDataPelanggan()
+    End Sub
+
+    Private Sub btnRefreshPelanggan_Click(sender As Object, e As EventArgs) Handles btnRefreshPelanggan.Click, mnuCtxRefresh.Click
         MuatDataPelanggan()
     End Sub
 
@@ -287,7 +318,7 @@ Public Class UcCustomers
         End Using
     End Sub
 
-    Private Sub btnEditPelanggan_Click(sender As Object, e As EventArgs) Handles btnEditPelanggan.Click
+    Private Sub btnEditPelanggan_Click(sender As Object, e As EventArgs) Handles btnEditPelanggan.Click, mnuCtxEditPelanggan.Click
         Dim baris As DataGridViewRow = ModHelper.AmbilBarisTerpilih(dgvPelanggan)
         If baris Is Nothing OrElse Not dgvPelanggan.Columns.Contains("customer_id") Then
             MessageBox.Show("Pilih pelanggan yang ingin diubah terlebih dahulu.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)

@@ -22,6 +22,7 @@ Public Class FrmReturnDialog
     End Sub
 
     Private Sub FrmReturnDialog_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        ModTheme.TerapkanLatarKanvasBersih(Me)
         Me.AcceptButton = btnProsesKembali
         Me.CancelButton = btnBatal
         btnProsesKembali.FlatAppearance.MouseOverBackColor = ModTheme.ColorAccentHover
@@ -57,8 +58,16 @@ Public Class FrmReturnDialog
             dendaPerHari = ModHelper.ToSafeDecimal(row("late_fee_per_day"))
             sisaTagihanAwal = ModHelper.ToSafeDecimal(row("remaining_balance"))
 
+            Dim telpPelanggan As String = If(dt.Columns.Contains("phone_number"), Convert.ToString(row("phone_number")).Trim(), String.Empty)
+            Dim jaminanFisik As String = If(dt.Columns.Contains("collateral_type") AndAlso Not IsDBNull(row("collateral_type")),
+                                            Convert.ToString(row("collateral_type")).Trim(),
+                                            "KTP Asli (Dititipkan di Toko)")
+            If String.IsNullOrEmpty(jaminanFisik) Then
+                jaminanFisik = "KTP Asli (Dititipkan di Toko)"
+            End If
+
             lblKodeSewa.Text = Convert.ToString(row("rental_code"))
-            lblInfoPelanggan.Text = $"{row("full_name")} ({row("identity_number")})"
+            lblInfoPelanggan.Text = $"{row("full_name")} ({If(String.IsNullOrEmpty(telpPelanggan), "-", telpPelanggan)}) | Jaminan: {jaminanFisik}"
             lblInfoKendaraan.Text = $"{row("plate_number")} - {row("brand")} {row("model")}"
             lblRencanaKembali.Text = tanggalRencanaKembali.ToString("dd/MM/yyyy")
             lblDendaPerHari.Text = ModHelper.FormatRupiah(dendaPerHari)

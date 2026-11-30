@@ -686,14 +686,22 @@ Public Class UcFleetSchedule
         For i As Integer = daftarHitKosong.Count - 1 To 0 Step -1
             Dim hitSel As HitSelKosong = daftarHitKosong(i)
             If hitSel.RectArea.Contains(pt) Then
-                Dim infoBaru As String = $"{hitSel.Armada.PlateNumber} - {hitSel.Armada.UnitName}{Environment.NewLine}" &
-                                         $"Tanggal: {hitSel.Tanggal:dd/MM/yyyy} (Tersedia)" & Environment.NewLine &
-                                         "(Klik untuk buat Sewa / Booking Baru)"
+                Dim tglLewat As Boolean = (hitSel.Tanggal < DateTime.Today)
+                Dim infoBaru As String
+                If tglLewat Then
+                    infoBaru = $"{hitSel.Armada.PlateNumber} - {hitSel.Armada.UnitName}{Environment.NewLine}" &
+                               $"Tanggal: {hitSel.Tanggal:dd/MM/yyyy} (Sudah Lewat)" & Environment.NewLine &
+                               "Tidak dapat membuat sewa baru pada tanggal yang telah berlalu."
+                Else
+                    infoBaru = $"{hitSel.Armada.PlateNumber} - {hitSel.Armada.UnitName}{Environment.NewLine}" &
+                               $"Tanggal: {hitSel.Tanggal:dd/MM/yyyy} (Tersedia)" & Environment.NewLine &
+                               "(Klik untuk buat Sewa / Booking Baru)"
+                End If
                 If teksTooltipAktif <> infoBaru Then
                     teksTooltipAktif = infoBaru
                     tipJadwal.SetToolTip(pnlKanvas, infoBaru)
                 End If
-                pnlKanvas.Cursor = Cursors.Hand
+                pnlKanvas.Cursor = If(tglLewat, Cursors.Default, Cursors.Hand)
                 Return
             End If
         Next
@@ -732,6 +740,10 @@ Public Class UcFleetSchedule
         For i As Integer = daftarHitKosong.Count - 1 To 0 Step -1
             Dim hitSel As HitSelKosong = daftarHitKosong(i)
             If hitSel.RectArea.Contains(pt) Then
+                If hitSel.Tanggal < DateTime.Today Then
+                    MessageBox.Show("Tanggal yang dipilih sudah berlalu. Pilih tanggal hari ini atau mendatang untuk membuat sewa baru.", "Tanggal Sudah Lewat", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                    Return
+                End If
                 Using dlg As New FrmRentalDialog(hitSel.Armada.VehicleId, hitSel.Tanggal)
                     If dlg.ShowDialog(Me) = DialogResult.OK Then
                         MuatJadwalArmada()

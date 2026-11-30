@@ -11,6 +11,8 @@ Public Class UcVehicles
     Private vehicleIdTerpilih As Integer = 0
     Private namaUnitTerpilih As String = String.Empty
     Private platUnitTerpilih As String = String.Empty
+    Private statusUnitTerpilih As String = String.Empty
+    Private tipFotoUnit As New ToolTip()
 
     Private Sub UcVehicles_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         ModTheme.StyleDataGridView(dgvKendaraan)
@@ -22,8 +24,8 @@ Public Class UcVehicles
         btnEditKendaraan.FlatAppearance.MouseOverBackColor = ModTheme.ColorBackground
         btnHapusKendaraan.FlatAppearance.MouseOverBackColor = ModTheme.ColorDangerSoft
         btnRefreshKendaraan.FlatAppearance.MouseOverBackColor = ModTheme.ColorBackground
-        btnDetailFoto.FlatAppearance.MouseOverBackColor = ModTheme.ColorAccentHover
-        ModTheme.PusatkanIsiTombol(btnDetailFoto)
+        btnSewaUnit.FlatAppearance.MouseOverBackColor = ModTheme.ColorAccentHover
+        ModTheme.PusatkanIsiTombol(btnSewaUnit)
 
         AturHakAksesRole()
         ModTheme.PasangToolbarResponsif(pnlToolbar, flpFilterKiri, flpTombolAksi)
@@ -39,15 +41,20 @@ Public Class UcVehicles
     Private Sub picPreviewKendaraan_Click(sender As Object, e As EventArgs) Handles picPreviewKendaraan.Click
         If memilikiFotoUnit AndAlso picPreviewKendaraan.Image IsNot Nothing Then
             ModHelper.TampilkanPratinjauFoto(picPreviewKendaraan.Image, "Pratinjau Foto Unit - " & lblDetailNamaUnit.Text)
+        ElseIf vehicleIdTerpilih > 0 AndAlso ModSession.IsAdmin() Then
+            btnEditKendaraan.PerformClick()
         End If
     End Sub
 
-    Private Sub btnDetailFoto_Click(sender As Object, e As EventArgs) Handles btnDetailFoto.Click
-        If memilikiFotoUnit AndAlso picPreviewKendaraan.Image IsNot Nothing Then
-            ModHelper.TampilkanPratinjauFoto(picPreviewKendaraan.Image, "Pratinjau Foto Unit - " & lblDetailNamaUnit.Text)
-        ElseIf ModSession.IsAdmin() Then
-            btnEditKendaraan.PerformClick()
-        End If
+    Private Sub btnSewaUnit_Click(sender As Object, e As EventArgs) Handles btnSewaUnit.Click
+        If vehicleIdTerpilih <= 0 Then Return
+        If Not String.Equals(statusUnitTerpilih, "Available", StringComparison.OrdinalIgnoreCase) Then Return
+
+        Using dlg As New FrmRentalDialog(vehicleIdTerpilih, DateTime.Today)
+            If dlg.ShowDialog(Me) = DialogResult.OK Then
+                MuatDataKendaraan()
+            End If
+        End Using
     End Sub
 
     Private Sub dgvKendaraan_CellDoubleClick(sender As Object, e As DataGridViewCellEventArgs) Handles dgvKendaraan.CellDoubleClick
@@ -154,6 +161,7 @@ Public Class UcVehicles
             Dim transmisi As String = Convert.ToString(row("transmission"))
             Dim tarif As Decimal = ModHelper.ToSafeDecimal(row("daily_rate"))
             Dim denda As Decimal = ModHelper.ToSafeDecimal(row("late_fee_per_day"))
+            Dim statusUnit As String = Convert.ToString(row("status")).Trim()
             Dim base64Teks As String = Convert.ToString(row("image_base64"))
 
             lblDetailNamaUnit.Text = $"{merek} {model}"
@@ -161,6 +169,7 @@ Public Class UcVehicles
             vehicleIdTerpilih = idTerpilih
             namaUnitTerpilih = $"{merek} {model}"
             platUnitTerpilih = $"{plat} ({kategori})"
+            statusUnitTerpilih = statusUnit
             lblRiwayatUnit.Visible = True
             lblNilaiSpecTahun.Text = If(String.IsNullOrWhiteSpace(tahun), "-", tahun)
             lblNilaiSpecTransmisi.Text = If(String.IsNullOrWhiteSpace(transmisi), "-", transmisi)
@@ -178,15 +187,22 @@ Public Class UcVehicles
                 picPreviewKendaraan.Image = imgUnit
                 memilikiFotoUnit = True
                 picPreviewKendaraan.Cursor = Cursors.Hand
-                AturTombolDetailFoto(True)
+                tipFotoUnit.SetToolTip(picPreviewKendaraan, "Klik foto untuk memperbesar")
             Else
                 pnlBingkaiFoto.BackColor = ModTheme.ColorBackground
                 picPreviewKendaraan.BackColor = ModTheme.ColorBackground
                 picPreviewKendaraan.Image = ModHelper.BuatGambarEmptyState(244, 174, "Belum Ada Foto Unit")
                 memilikiFotoUnit = False
-                picPreviewKendaraan.Cursor = Cursors.Default
-                AturTombolDetailFoto(False)
+                If ModSession.IsAdmin() Then
+                    picPreviewKendaraan.Cursor = Cursors.Hand
+                    tipFotoUnit.SetToolTip(picPreviewKendaraan, "Klik untuk menambah foto unit")
+                Else
+                    picPreviewKendaraan.Cursor = Cursors.Default
+                    tipFotoUnit.SetToolTip(picPreviewKendaraan, String.Empty)
+                End If
             End If
+
+            AturTombolSewaUnit(statusUnit)
         Catch
             KosongkanDetailKendaraan()
         End Try
@@ -196,6 +212,7 @@ Public Class UcVehicles
         vehicleIdTerpilih = 0
         namaUnitTerpilih = String.Empty
         platUnitTerpilih = String.Empty
+        statusUnitTerpilih = String.Empty
         lblRiwayatUnit.Visible = False
         If picPreviewKendaraan.Image IsNot Nothing Then
             picPreviewKendaraan.Image.Dispose()
@@ -205,47 +222,48 @@ Public Class UcVehicles
         picPreviewKendaraan.Image = ModHelper.BuatGambarEmptyState(244, 174, "Belum Ada Foto Unit")
         memilikiFotoUnit = False
         picPreviewKendaraan.Cursor = Cursors.Default
+        tipFotoUnit.SetToolTip(picPreviewKendaraan, String.Empty)
         lblDetailNamaUnit.Text = "Pilih kendaraan"
         lblDetailPlatKategori.Text = "-"
         lblNilaiSpecTahun.Text = "-"
         lblNilaiSpecTransmisi.Text = "-"
         lblNilaiSpecDenda.Text = "-"
         lblDetailTarif.Text = "Rp 0"
-        btnDetailFoto.Enabled = False
-        btnDetailFoto.BackColor = ModTheme.ColorSidebarActive
-        btnDetailFoto.ForeColor = ModTheme.ColorSidebarMuted
-        btnDetailFoto.IconColor = ModTheme.ColorSidebarMuted
-        btnDetailFoto.IconChar = FontAwesome.Sharp.IconChar.Image
-        btnDetailFoto.Text = " Pilih Unit"
-        ModTheme.PusatkanIsiTombol(btnDetailFoto)
+        AturTombolSewaUnit(String.Empty)
     End Sub
 
-    Private Sub AturTombolDetailFoto(adaFoto As Boolean)
-        If adaFoto Then
-            btnDetailFoto.Enabled = True
-            btnDetailFoto.BackColor = ModTheme.ColorAccent
-            btnDetailFoto.ForeColor = Color.White
-            btnDetailFoto.IconColor = Color.White
-            btnDetailFoto.FlatAppearance.MouseOverBackColor = ModTheme.ColorAccentHover
-            btnDetailFoto.IconChar = FontAwesome.Sharp.IconChar.Expand
-            btnDetailFoto.Text = " Perbesar Foto"
-        ElseIf ModSession.IsAdmin() Then
-            btnDetailFoto.Enabled = True
-            btnDetailFoto.BackColor = ModTheme.ColorAccent
-            btnDetailFoto.ForeColor = Color.White
-            btnDetailFoto.IconColor = Color.White
-            btnDetailFoto.FlatAppearance.MouseOverBackColor = ModTheme.ColorAccentHover
-            btnDetailFoto.IconChar = FontAwesome.Sharp.IconChar.Camera
-            btnDetailFoto.Text = " Tambah Foto Unit"
+    Private Sub AturTombolSewaUnit(statusUnit As String)
+        If String.Equals(statusUnit, "Available", StringComparison.OrdinalIgnoreCase) AndAlso vehicleIdTerpilih > 0 Then
+            btnSewaUnit.Enabled = True
+            btnSewaUnit.BackColor = ModTheme.ColorAccent
+            btnSewaUnit.ForeColor = Color.White
+            btnSewaUnit.IconColor = Color.White
+            btnSewaUnit.FlatAppearance.MouseOverBackColor = ModTheme.ColorAccentHover
+            btnSewaUnit.IconChar = FontAwesome.Sharp.IconChar.FileInvoiceDollar
+            btnSewaUnit.Text = " Sewa Unit Ini"
         Else
-            btnDetailFoto.Enabled = False
-            btnDetailFoto.BackColor = ModTheme.ColorSidebarActive
-            btnDetailFoto.ForeColor = ModTheme.ColorSidebarMuted
-            btnDetailFoto.IconColor = ModTheme.ColorSidebarMuted
-            btnDetailFoto.IconChar = FontAwesome.Sharp.IconChar.Image
-            btnDetailFoto.Text = " Belum Ada Foto"
+            btnSewaUnit.Enabled = False
+            btnSewaUnit.BackColor = ModTheme.ColorSidebarActive
+            btnSewaUnit.ForeColor = ModTheme.ColorSidebarMuted
+            btnSewaUnit.IconColor = ModTheme.ColorSidebarMuted
+            btnSewaUnit.FlatAppearance.MouseOverBackColor = ModTheme.ColorSidebarActive
+
+            Select Case statusUnit.Trim().ToLowerInvariant()
+                Case "rented"
+                    btnSewaUnit.IconChar = FontAwesome.Sharp.IconChar.CarSide
+                    btnSewaUnit.Text = " Sedang Disewa"
+                Case "reserved"
+                    btnSewaUnit.IconChar = FontAwesome.Sharp.IconChar.CalendarCheck
+                    btnSewaUnit.Text = " Sudah Dibooking"
+                Case "maintenance"
+                    btnSewaUnit.IconChar = FontAwesome.Sharp.IconChar.ScrewdriverWrench
+                    btnSewaUnit.Text = " Sedang Perawatan"
+                Case Else
+                    btnSewaUnit.IconChar = FontAwesome.Sharp.IconChar.CarSide
+                    btnSewaUnit.Text = " Pilih Unit"
+            End Select
         End If
-        ModTheme.PusatkanIsiTombol(btnDetailFoto)
+        ModTheme.PusatkanIsiTombol(btnSewaUnit)
     End Sub
 
     Private Sub lblRiwayatUnit_Click(sender As Object, e As EventArgs) Handles lblRiwayatUnit.Click
@@ -267,8 +285,8 @@ Public Class UcVehicles
         End Try
     End Sub
 
-    Private Sub btnDetailFoto_SizeChanged(sender As Object, e As EventArgs) Handles btnDetailFoto.SizeChanged
-        ModTheme.PusatkanIsiTombol(btnDetailFoto)
+    Private Sub btnSewaUnit_SizeChanged(sender As Object, e As EventArgs) Handles btnSewaUnit.SizeChanged
+        ModTheme.PusatkanIsiTombol(btnSewaUnit)
     End Sub
 
     Private Sub dgvKendaraan_CellFormatting(sender As Object, e As DataGridViewCellFormattingEventArgs) Handles dgvKendaraan.CellFormatting

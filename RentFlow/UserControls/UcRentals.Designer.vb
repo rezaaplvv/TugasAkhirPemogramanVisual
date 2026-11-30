@@ -30,6 +30,7 @@ Partial Class UcRentals
         btnBayarSisa = New RoundedButton()
         btnCetakDokumen = New RoundedButton()
         btnBatalkanSewa = New RoundedButton()
+        btnRefreshSewa = New RoundedButton()
         flpFilterKiri = New FlowLayoutPanel()
         txtCariSewa = New ModernTextBox()
         cboFilterStatusSewa = New ModernComboBox()
@@ -49,6 +50,7 @@ Partial Class UcRentals
         mnuCtxPerpanjangSewa = New ToolStripMenuItem()
         mnuCtxBayarSisa = New ToolStripMenuItem()
         mnuCtxWhatsApp = New ToolStripMenuItem()
+        mnuCtxBatalkanSewa = New ToolStripMenuItem()
         mnuCtxSep = New ToolStripSeparator()
         mnuCtxCetakStruk = New ToolStripMenuItem()
         mnuCtxCetakBast = New ToolStripMenuItem()
@@ -91,6 +93,7 @@ Partial Class UcRentals
         flpTombolAksi.Controls.Add(btnBayarSisa)
         flpTombolAksi.Controls.Add(btnCetakDokumen)
         flpTombolAksi.Controls.Add(btnBatalkanSewa)
+        flpTombolAksi.Controls.Add(btnRefreshSewa)
         flpTombolAksi.Dock = DockStyle.Right
         flpTombolAksi.Location = New Point(304, 6)
         flpTombolAksi.Margin = New Padding(0)
@@ -249,6 +252,34 @@ Partial Class UcRentals
         btnBatalkanSewa.TextImageRelation = TextImageRelation.ImageBeforeText
         btnBatalkanSewa.UseVisualStyleBackColor = False
         ' 
+        ' btnRefreshSewa
+        ' 
+        btnRefreshSewa.AutoSize = False
+        btnRefreshSewa.BackColor = Color.White
+        btnRefreshSewa.BorderColor = Color.FromArgb(CByte(229), CByte(216), CByte(198))
+        btnRefreshSewa.BorderThickness = 1
+        btnRefreshSewa.CornerRadius = 8
+        btnRefreshSewa.Cursor = Cursors.Hand
+        btnRefreshSewa.FlatAppearance.BorderSize = 0
+        btnRefreshSewa.FlatStyle = FlatStyle.Flat
+        btnRefreshSewa.Font = New Font("Segoe UI", 8.5F, FontStyle.Bold)
+        btnRefreshSewa.ForeColor = Color.FromArgb(CByte(110), CByte(98), CByte(89))
+        btnRefreshSewa.IconChar = FontAwesome.Sharp.IconChar.ArrowsRotate
+        btnRefreshSewa.IconColor = Color.FromArgb(CByte(110), CByte(98), CByte(89))
+        btnRefreshSewa.IconFont = FontAwesome.Sharp.IconFont.Auto
+        btnRefreshSewa.IconSize = 14
+        btnRefreshSewa.ImageAlign = ContentAlignment.MiddleLeft
+        btnRefreshSewa.Location = New Point(668, 6)
+        btnRefreshSewa.Margin = New Padding(4, 0, 0, 0)
+        btnRefreshSewa.Name = "btnRefreshSewa"
+        btnRefreshSewa.Padding = New Padding(8, 0, 2, 0)
+        btnRefreshSewa.Size = New Size(94, 34)
+        btnRefreshSewa.TabIndex = 6
+        btnRefreshSewa.Text = " Refresh"
+        btnRefreshSewa.TextAlign = ContentAlignment.MiddleCenter
+        btnRefreshSewa.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnRefreshSewa.UseVisualStyleBackColor = False
+        ' 
         ' flpFilterKiri
         ' 
         flpFilterKiri.AutoSize = True
@@ -406,10 +437,10 @@ Partial Class UcRentals
         ' 
         cmsKlikKananTransaksi.BackColor = Color.White
         cmsKlikKananTransaksi.Font = New Font("Segoe UI", 9.0F)
-        cmsKlikKananTransaksi.Items.AddRange(New ToolStripItem() {mnuCtxAmbilUnit, mnuCtxProsesKembali, mnuCtxPerpanjangSewa, mnuCtxBayarSisa, mnuCtxWhatsApp, mnuCtxSep, mnuCtxCetakStruk, mnuCtxCetakBast, mnuCtxRefresh})
+        cmsKlikKananTransaksi.Items.AddRange(New ToolStripItem() {mnuCtxAmbilUnit, mnuCtxProsesKembali, mnuCtxPerpanjangSewa, mnuCtxBayarSisa, mnuCtxWhatsApp, mnuCtxBatalkanSewa, mnuCtxSep, mnuCtxCetakStruk, mnuCtxCetakBast, mnuCtxRefresh})
         cmsKlikKananTransaksi.Name = "cmsKlikKananTransaksi"
         cmsKlikKananTransaksi.ShowImageMargin = False
-        cmsKlikKananTransaksi.Size = New Size(228, 186)
+        cmsKlikKananTransaksi.Size = New Size(228, 208)
         ' 
         ' mnuCtxAmbilUnit
         ' 
@@ -440,6 +471,13 @@ Partial Class UcRentals
         mnuCtxWhatsApp.Name = "mnuCtxWhatsApp"
         mnuCtxWhatsApp.Size = New Size(227, 22)
         mnuCtxWhatsApp.Text = "Kirim Pengingat / Info WhatsApp"
+        ' 
+        ' mnuCtxBatalkanSewa
+        ' 
+        mnuCtxBatalkanSewa.ForeColor = Color.FromArgb(CByte(153), CByte(27), CByte(27))
+        mnuCtxBatalkanSewa.Name = "mnuCtxBatalkanSewa"
+        mnuCtxBatalkanSewa.Size = New Size(227, 22)
+        mnuCtxBatalkanSewa.Text = "Batalkan Sewa / Reservasi"
         ' 
         ' mnuCtxSep
         ' 
@@ -515,6 +553,7 @@ Partial Class UcRentals
     Friend WithEvents btnPerpanjangSewa As Global.RentFlow.RoundedButton
     Friend WithEvents btnCetakDokumen As Global.RentFlow.RoundedButton
     Friend WithEvents btnBatalkanSewa As Global.RentFlow.RoundedButton
+    Friend WithEvents btnRefreshSewa As Global.RentFlow.RoundedButton
     Friend WithEvents cmsCetakDokumen As System.Windows.Forms.ContextMenuStrip
     Friend WithEvents mnuCetakStruk As System.Windows.Forms.ToolStripMenuItem
     Friend WithEvents mnuCetakBast As System.Windows.Forms.ToolStripMenuItem
@@ -524,6 +563,7 @@ Partial Class UcRentals
     Friend WithEvents mnuCtxPerpanjangSewa As System.Windows.Forms.ToolStripMenuItem
     Friend WithEvents mnuCtxBayarSisa As System.Windows.Forms.ToolStripMenuItem
     Friend WithEvents mnuCtxWhatsApp As System.Windows.Forms.ToolStripMenuItem
+    Friend WithEvents mnuCtxBatalkanSewa As System.Windows.Forms.ToolStripMenuItem
     Friend WithEvents mnuCtxSep As System.Windows.Forms.ToolStripSeparator
     Friend WithEvents mnuCtxCetakStruk As System.Windows.Forms.ToolStripMenuItem
     Friend WithEvents mnuCtxCetakBast As System.Windows.Forms.ToolStripMenuItem

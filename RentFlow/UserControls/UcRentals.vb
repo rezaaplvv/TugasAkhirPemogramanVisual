@@ -21,6 +21,7 @@ Public Class UcRentals
         btnBayarSisa.FlatAppearance.MouseOverBackColor = ModTheme.ColorBackground
         btnCetakDokumen.FlatAppearance.MouseOverBackColor = ModTheme.ColorBackground
         btnBatalkanSewa.FlatAppearance.MouseOverBackColor = ModTheme.ColorDangerSoft
+        btnRefreshSewa.FlatAppearance.MouseOverBackColor = ModTheme.ColorBackground
 
         AturHakAksesRole()
         ModTheme.PasangToolbarResponsif(pnlToolbar, flpFilterKiri, flpTombolAksi)
@@ -33,11 +34,9 @@ Public Class UcRentals
     End Sub
 
     Private Sub AturHakAksesRole()
-        If Not ModSession.IsAdmin() Then
-            btnBatalkanSewa.Visible = False
-        Else
-            btnBatalkanSewa.Visible = True
-        End If
+        ' Pembatalan reservasi (Reserved) diizinkan untuk Admin maupun Petugas;
+        ' pembatalan sewa berjalan (Active) tetap dibatasi hanya Admin di PerbaruiStatusTombolAksi.
+        btnBatalkanSewa.Visible = True
     End Sub
 
     Public Sub MuatDataTransaksi()
@@ -164,6 +163,7 @@ Public Class UcRentals
             mnuCtxBayarSisa.Text = "Bayar Sisa && Riwayat Pembayaran"
             mnuCtxBayarSisa.Enabled = False
             mnuCtxWhatsApp.Enabled = False
+            mnuCtxBatalkanSewa.Visible = False
             mnuCtxCetakStruk.Enabled = False
             mnuCtxCetakBast.Enabled = False
             Return
@@ -173,6 +173,7 @@ Public Class UcRentals
         Dim adalahReserved As Boolean = String.Equals(statusTeks, "Reserved", StringComparison.OrdinalIgnoreCase)
         Dim adalahActive As Boolean = String.Equals(statusTeks, "Active", StringComparison.OrdinalIgnoreCase)
         Dim masihAktif As Boolean = adalahActive OrElse adalahReserved
+        Dim bolehBatalkan As Boolean = adalahReserved OrElse (adalahActive AndAlso ModSession.IsAdmin())
 
         Dim sisaTagihan As Decimal = 0D
         If dgvTransaksi.Columns.Contains("remaining_balance") Then
@@ -204,13 +205,14 @@ Public Class UcRentals
             ModTheme.AturTombolOutlineSukses(btnProsesKembali, adalahActive)
         End If
 
-        ModTheme.AturTombolSoftDanger(btnBatalkanSewa, masihAktif)
+        ModTheme.AturTombolSoftDanger(btnBatalkanSewa, bolehBatalkan)
 
         mnuCtxAmbilUnit.Visible = adalahReserved
         mnuCtxProsesKembali.Enabled = adalahActive
         mnuCtxPerpanjangSewa.Enabled = adalahActive
         mnuCtxBayarSisa.Enabled = True
         mnuCtxWhatsApp.Enabled = True
+        mnuCtxBatalkanSewa.Visible = bolehBatalkan
         mnuCtxCetakStruk.Enabled = True
         mnuCtxCetakBast.Enabled = True
     End Sub
@@ -323,7 +325,7 @@ Public Class UcRentals
         MuatDataTransaksi()
     End Sub
 
-    Private Sub mnuCtxRefresh_Click(sender As Object, e As EventArgs) Handles mnuCtxRefresh.Click
+    Private Sub mnuCtxRefresh_Click(sender As Object, e As EventArgs) Handles mnuCtxRefresh.Click, btnRefreshSewa.Click
         MuatDataTransaksi()
     End Sub
 
@@ -386,9 +388,7 @@ Public Class UcRentals
         End Using
     End Sub
 
-    Private Sub btnBatalkanSewa_Click(sender As Object, e As EventArgs) Handles btnBatalkanSewa.Click
-        If Not ModSession.IsAdmin() Then Return
-
+    Private Sub btnBatalkanSewa_Click(sender As Object, e As EventArgs) Handles btnBatalkanSewa.Click, mnuCtxBatalkanSewa.Click
         Dim baris As DataGridViewRow = ModHelper.AmbilBarisTerpilih(dgvTransaksi)
         If baris Is Nothing OrElse Not dgvTransaksi.Columns.Contains("rental_id") Then
             MessageBox.Show("Pilih transaksi yang ingin dibatalkan terlebih dahulu.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
@@ -396,9 +396,16 @@ Public Class UcRentals
         End If
 
         Dim statusTeks As String = Convert.ToString(baris.Cells("status").Value)
-        If Not String.Equals(statusTeks, "Active", StringComparison.OrdinalIgnoreCase) AndAlso
-           Not String.Equals(statusTeks, "Reserved", StringComparison.OrdinalIgnoreCase) Then
+        Dim adalahReserved As Boolean = String.Equals(statusTeks, "Reserved", StringComparison.OrdinalIgnoreCase)
+        Dim adalahActive As Boolean = String.Equals(statusTeks, "Active", StringComparison.OrdinalIgnoreCase)
+
+        If Not adalahActive AndAlso Not adalahReserved Then
             MessageBox.Show("Hanya transaksi berstatus Active atau Reserved yang dapat dibatalkan.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            Return
+        End If
+
+        If adalahActive AndAlso Not ModSession.IsAdmin() Then
+            MessageBox.Show("Hanya Admin yang dapat membatalkan transaksi yang sudah berjalan (Active).", "Akses Dibatasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             Return
         End If
 
@@ -406,8 +413,10 @@ Public Class UcRentals
         If idSewa <= 0 Then Return
         Dim kodeSewa As String = Convert.ToString(baris.Cells("rental_code").Value)
 
+        Dim jenisTeks As String = If(adalahReserved, "reservasi", "transaksi berjalan")
         Dim konfirmasi As DialogResult = MessageBox.Show(
-            $"Apakah Anda yakin ingin membatalkan transaksi {kodeSewa} dan mengembalikan status kendaraan menjadi Available?",
+            $"Apakah Anda yakin ingin membatalkan {jenisTeks} {kodeSewa}?" & Environment.NewLine &
+            "Status armada dan jadwal kendaraan akan disesuaikan secara otomatis.",
             "Konfirmasi Pembatalan",
             MessageBoxButtons.YesNo,
             MessageBoxIcon.Question
@@ -448,38 +457,14 @@ Public Class UcRentals
         Dim idSewa As Integer = ModHelper.ToSafeInteger(baris.Cells("rental_id").Value)
         Dim kodeSewa As String = Convert.ToString(baris.Cells("rental_code").Value)
         Dim namaPelanggan As String = Convert.ToString(baris.Cells("customer_name").Value)
+        Dim sisaTagihan As Decimal = If(dgvTransaksi.Columns.Contains("remaining_balance"),
+                                        ModHelper.ToSafeDecimal(baris.Cells("remaining_balance").Value),
+                                        0D)
         If idSewa <= 0 Then Return
 
-        Dim konfirmasi As DialogResult = MessageBox.Show(
-            $"Konfirmasi pengambilan unit oleh {namaPelanggan} untuk transaksi {kodeSewa}?" & Environment.NewLine &
-            "Status transaksi akan menjadi Active dan status kendaraan menjadi Rented.",
-            "Konfirmasi Ambil Unit",
-            MessageBoxButtons.YesNo,
-            MessageBoxIcon.Question
-        )
-        If konfirmasi <> DialogResult.Yes Then Return
-
-        Try
-            Using doc As JsonDocument = SupabaseApi.CallRpcObject("rpc_aktifkan_sewa", New Dictionary(Of String, Object) From {
-                {"p_rental_id", idSewa}
-            })
-                Dim root As JsonElement = doc.RootElement
-                Dim elOk As JsonElement
-                If root.TryGetProperty("success", elOk) AndAlso elOk.ValueKind = JsonValueKind.False Then
-                    Dim elMsg As JsonElement
-                    Dim pesan As String = If(root.TryGetProperty("message", elMsg) AndAlso elMsg.ValueKind = JsonValueKind.String,
-                                             elMsg.GetString(),
-                                             "Transaksi ini tidak lagi berstatus Reserved.")
-                    MessageBox.Show(pesan, "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
-                    Return
-                End If
-            End Using
-
+        If ModHelper.ProsesAmbilUnitDenganKonfirmasi(idSewa, kodeSewa, namaPelanggan, sisaTagihan, Me) Then
             MuatDataTransaksi()
-            MessageBox.Show($"Transaksi {kodeSewa} berhasil diaktifkan (Active).", "Pengambilan Unit Tercatat", MessageBoxButtons.OK, MessageBoxIcon.Information)
-        Catch ex As Exception
-            MessageBox.Show("Gagal mengaktifkan transaksi:" & Environment.NewLine & ex.Message, "Kesalahan Database", MessageBoxButtons.OK, MessageBoxIcon.Error)
-        End Try
+        End If
     End Sub
 
     Private Sub btnBayarSisa_Click(sender As Object, e As EventArgs) Handles btnBayarSisa.Click, mnuCtxBayarSisa.Click
@@ -586,7 +571,12 @@ Public Class UcRentals
             Dim kodeSewa As String = Convert.ToString(barisStrukTerpilih("rental_code"))
             Dim statusSewa As String = Convert.ToString(barisStrukTerpilih("status"))
             Dim namaPelanggan As String = Convert.ToString(barisStrukTerpilih("customer_name"))
-            Dim nikPelanggan As String = Convert.ToString(barisStrukTerpilih("identity_number"))
+            Dim jaminanFisik As String = If(barisStrukTerpilih.Table.Columns.Contains("collateral_type") AndAlso Not IsDBNull(barisStrukTerpilih("collateral_type")),
+                                            Convert.ToString(barisStrukTerpilih("collateral_type")).Trim(),
+                                            "KTP Asli (Dititipkan di Toko)")
+            If String.IsNullOrEmpty(jaminanFisik) Then
+                jaminanFisik = "KTP Asli (Dititipkan di Toko)"
+            End If
             Dim telpPelanggan As String = Convert.ToString(barisStrukTerpilih("phone_number"))
             Dim platNomor As String = Convert.ToString(barisStrukTerpilih("plate_number"))
             Dim namaUnit As String = $"{barisStrukTerpilih("brand")} {barisStrukTerpilih("model")} ({barisStrukTerpilih("category")})"
@@ -619,11 +609,15 @@ Public Class UcRentals
             y += 14.0F
 
             g.DrawString("Nama Pelanggan", fontLabel, kuasSekunder, kiri, y)
-            g.DrawString($": {namaPelanggan} (NIK/SIM: {nikPelanggan})", fontNilaiBold, kuasUtama, kiri + 185.0F, y)
+            g.DrawString(": " & namaPelanggan, fontNilaiBold, kuasUtama, kiri + 185.0F, y)
             y += 24.0F
 
             g.DrawString("Nomor Telepon", fontLabel, kuasSekunder, kiri, y)
             g.DrawString(": " & telpPelanggan, fontLabel, kuasUtama, kiri + 185.0F, y)
+            y += 24.0F
+
+            g.DrawString("Jaminan Fisik", fontLabel, kuasSekunder, kiri, y)
+            g.DrawString(": " & jaminanFisik, fontNilaiBold, kuasUtama, kiri + 185.0F, y)
             y += 24.0F
 
             g.DrawString("Unit Kendaraan", fontLabel, kuasSekunder, kiri, y)
@@ -754,7 +748,12 @@ Public Class UcRentals
 
         Dim kodeSewa As String = Convert.ToString(barisStrukTerpilih("rental_code"))
         Dim namaPelanggan As String = Convert.ToString(barisStrukTerpilih("customer_name"))
-        Dim nikPelanggan As String = Convert.ToString(barisStrukTerpilih("identity_number"))
+        Dim jaminanFisik As String = If(barisStrukTerpilih.Table.Columns.Contains("collateral_type") AndAlso Not IsDBNull(barisStrukTerpilih("collateral_type")),
+                                        Convert.ToString(barisStrukTerpilih("collateral_type")).Trim(),
+                                        "KTP Asli (Dititipkan di Toko)")
+        If String.IsNullOrEmpty(jaminanFisik) Then
+            jaminanFisik = "KTP Asli (Dititipkan di Toko)"
+        End If
         Dim telpPelanggan As String = Convert.ToString(barisStrukTerpilih("phone_number"))
         Dim alamatPelanggan As String = Convert.ToString(barisStrukTerpilih("customer_address"))
         Dim platNomor As String = Convert.ToString(barisStrukTerpilih("plate_number"))
@@ -809,12 +808,12 @@ Public Class UcRentals
             g.DrawString(": " & namaPelanggan, fontBold, kuasUtama, kiri + 165.0F, y)
             y += 22.0F
 
-            g.DrawString("No. KTP / SIM", fontLabel, kuasSekunder, kiri, y)
-            g.DrawString(": " & nikPelanggan, fontBold, kuasUtama, kiri + 165.0F, y)
-            y += 22.0F
-
             g.DrawString("Nomor Telepon", fontLabel, kuasSekunder, kiri, y)
             g.DrawString(": " & telpPelanggan, fontLabel, kuasUtama, kiri + 165.0F, y)
+            y += 22.0F
+
+            g.DrawString("Jaminan Fisik", fontLabel, kuasSekunder, kiri, y)
+            g.DrawString(": " & jaminanFisik, fontBold, kuasUtama, kiri + 165.0F, y)
             y += 22.0F
 
             g.DrawString("Alamat", fontLabel, kuasSekunder, kiri, y)

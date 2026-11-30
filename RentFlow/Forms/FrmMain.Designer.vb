@@ -60,10 +60,6 @@ Partial Class FrmMain
         Me.lblSubjudulHalaman = New System.Windows.Forms.Label()
         Me.lblJamOperasional = New System.Windows.Forms.Label()
         Me.pnlHeaderBorder = New System.Windows.Forms.Panel()
-        Me.stsBawah = New System.Windows.Forms.StatusStrip()
-        Me.lblStatusDb = New System.Windows.Forms.ToolStripStatusLabel()
-        Me.lblPemisahStatus = New System.Windows.Forms.ToolStripStatusLabel()
-        Me.lblInfoShift = New System.Windows.Forms.ToolStripStatusLabel()
         Me.pnlContent = New System.Windows.Forms.Panel()
         Me.tmrJam = New System.Windows.Forms.Timer(Me.components)
         Me.mnuUtama.SuspendLayout()
@@ -73,7 +69,6 @@ Partial Class FrmMain
         Me.pnlUserInfo.SuspendLayout()
         CType(Me.picUserAvatar, System.ComponentModel.ISupportInitialize).BeginInit()
         Me.pnlHeader.SuspendLayout()
-        Me.stsBawah.SuspendLayout()
         Me.SuspendLayout()
         '
         'mnuUtama
@@ -593,39 +588,6 @@ Partial Class FrmMain
         Me.pnlHeaderBorder.Size = New System.Drawing.Size(1024, 1)
         Me.pnlHeaderBorder.TabIndex = 2
         '
-        'stsBawah
-        '
-        Me.stsBawah.BackColor = System.Drawing.Color.White
-        Me.stsBawah.Items.AddRange(New System.Windows.Forms.ToolStripItem() {Me.lblStatusDb, Me.lblPemisahStatus, Me.lblInfoShift})
-        Me.stsBawah.Location = New System.Drawing.Point(0, 699)
-        Me.stsBawah.Name = "stsBawah"
-        Me.stsBawah.Size = New System.Drawing.Size(1264, 22)
-        Me.stsBawah.TabIndex = 3
-        Me.stsBawah.Text = "StatusStrip"
-        '
-        'lblStatusDb
-        '
-        Me.lblStatusDb.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Bold)
-        Me.lblStatusDb.ForeColor = System.Drawing.Color.FromArgb(CType(CType(22, Byte), Integer), CType(CType(101, Byte), Integer), CType(CType(52, Byte), Integer))
-        Me.lblStatusDb.Name = "lblStatusDb"
-        Me.lblStatusDb.Size = New System.Drawing.Size(203, 17)
-        Me.lblStatusDb.Text = "Terhubung ke Supabase PostgreSQL"
-        '
-        'lblPemisahStatus
-        '
-        Me.lblPemisahStatus.ForeColor = System.Drawing.Color.FromArgb(CType(CType(229, Byte), Integer), CType(CType(216, Byte), Integer), CType(CType(198, Byte), Integer))
-        Me.lblPemisahStatus.Name = "lblPemisahStatus"
-        Me.lblPemisahStatus.Size = New System.Drawing.Size(14, 17)
-        Me.lblPemisahStatus.Text = "|"
-        '
-        'lblInfoShift
-        '
-        Me.lblInfoShift.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Regular)
-        Me.lblInfoShift.ForeColor = System.Drawing.Color.FromArgb(CType(CType(110, Byte), Integer), CType(CType(98, Byte), Integer), CType(CType(89, Byte), Integer))
-        Me.lblInfoShift.Name = "lblInfoShift"
-        Me.lblInfoShift.Size = New System.Drawing.Size(102, 17)
-        Me.lblInfoShift.Text = "Shift Operasional"
-        '
         'pnlContent
         '
         Me.pnlContent.BackColor = System.Drawing.Color.FromArgb(CType(CType(247, Byte), Integer), CType(CType(243, Byte), Integer), CType(CType(236, Byte), Integer))
@@ -633,8 +595,8 @@ Partial Class FrmMain
         Me.pnlContent.Location = New System.Drawing.Point(240, 84)
         Me.pnlContent.Name = "pnlContent"
         Me.pnlContent.Padding = New System.Windows.Forms.Padding(24)
-        Me.pnlContent.Size = New System.Drawing.Size(1024, 615)
-        Me.pnlContent.TabIndex = 4
+        Me.pnlContent.Size = New System.Drawing.Size(1024, 637)
+        Me.pnlContent.TabIndex = 3
         '
         'tmrJam
         '
@@ -650,7 +612,6 @@ Partial Class FrmMain
         Me.Controls.Add(Me.pnlContent)
         Me.Controls.Add(Me.pnlHeader)
         Me.Controls.Add(Me.pnlSidebar)
-        Me.Controls.Add(Me.stsBawah)
         Me.Controls.Add(Me.mnuUtama)
         Me.MainMenuStrip = Me.mnuUtama
         Me.MinimumSize = New System.Drawing.Size(860, 520)
@@ -669,8 +630,6 @@ Partial Class FrmMain
         CType(Me.picUserAvatar, System.ComponentModel.ISupportInitialize).EndInit()
         Me.pnlHeader.ResumeLayout(False)
         Me.pnlHeader.PerformLayout()
-        Me.stsBawah.ResumeLayout(False)
-        Me.stsBawah.PerformLayout()
         Me.ResumeLayout(False)
         Me.PerformLayout()
 
@@ -715,10 +674,6 @@ Partial Class FrmMain
     Friend WithEvents lblSubjudulHalaman As System.Windows.Forms.Label
     Friend WithEvents lblJamOperasional As System.Windows.Forms.Label
     Friend WithEvents pnlHeaderBorder As System.Windows.Forms.Panel
-    Friend WithEvents stsBawah As System.Windows.Forms.StatusStrip
-    Friend WithEvents lblStatusDb As System.Windows.Forms.ToolStripStatusLabel
-    Friend WithEvents lblPemisahStatus As System.Windows.Forms.ToolStripStatusLabel
-    Friend WithEvents lblInfoShift As System.Windows.Forms.ToolStripStatusLabel
     Friend WithEvents pnlContent As System.Windows.Forms.Panel
     Friend WithEvents tmrJam As System.Windows.Forms.Timer
 
